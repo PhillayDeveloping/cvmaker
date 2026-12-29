@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Köpvillkor | Meritpärmen</title>
+<meta name="description" content="Vad du köper, hur du säger upp och hur du ångrar ett köp hos Meritpärmen.">
+<meta name="theme-color" content="#0e5c4a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/villkor.css">
+<script src="../js/mode.js"></script>
+<script type="module" src="../js/villkor.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#fff"/><g fill="#0e5c4a"><circle cx="16" cy="5.5" r="2.4"/><circle cx="16" cy="11.5" r="2.4"/><circle cx="16" cy="20.5" r="2.4"/><circle cx="16" cy="26.5" r="2.4"/></g></svg>Meritpärmen</a>
+</header>
+
+<main class="if-free">
+  <h1>Köpvillkor</h1>
+  <p>Just nu är Meritpärmen gratis, så det finns inget att köpa.</p>
+</main>
+
+<main class="if-paid">
+  <h1>Köpvillkor</h1>
+
+  <h2>Vem du köper av</h2>
+  <p id="seller"></p>
+
+  <h2>Vad du köper</h2>
+  <p>Det är gratis att skapa och förhandsgranska ditt CV. Du betalar för att få det som PDF utan vattenstämpel.</p>
+  <ul>
+    <li><b>Ett CV, <span data-price="cv"></span>.</b> Du betalar en gång. Köpet gäller ett CV, och du kan ändra i det och ladda ner det igen i <span data-days></span> dagar.</li>
+    <li><b>Obegränsat, <span data-price="sub"></span>.</b> Du kan göra så många CV:n du vill, för eget bruk. Beloppet dras varje månad tills du säger upp.</li>
+  </ul>
+  <p>Priserna är i svenska kronor inklusive moms. Betalningen sköts av Stripe, och kvittot kommer från dem.</p>
+
+  <h2>Koden till ditt köp</h2>
+  <p>När du har betalat får du en kod. Den står också på kvittot. Med koden låser du upp köpet i en annan webbläsare. Dela den inte, för den som har koden kan också hantera ditt abonnemang.</p>
+
+  <h2>Säga upp abonnemanget</h2>
+  <p>Öppna Meritpärmen, välj <b>Mitt köp</b> i menyn Arkiv och sedan <b>Hantera abonnemanget</b>. Det finns ingen bindningstid eller uppsägningstid. Abonnemanget gäller månaden ut och förnyas sedan inte.</p>
+
+  <h2>Ångerrätt</h2>
+  <p>Du kan ångra ett köp inom 14 dagar och får då tillbaka hela beloppet. För ett enstaka CV upphör ångerrätten när du laddar ner PDF:en, och det godkänner du innan du betalar. Du ångrar köpet i formuläret nedanför eller genom att mejla oss.</p>
+
+  <section class="undo" id="angra" aria-labelledby="undo-title">
+    <h2 id="undo-title">Ångra avtalet här</h2>
+    <form id="undo">
+      <label for="undo-name">Ditt namn</label>
+      <input id="undo-name" type="text" autocomplete="name" required>
+      <label for="undo-code">Koden till köpet</label>
+      <input id="undo-code" class="code" type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required>
+      <button class="btn btn--main" id="undo-next">Fortsätt</button>
+    </form>
+    <div id="undo-result" role="status"></div>
+  </section>
+
+  <h2>Om något är fel</h2>
+  <p>Går PDF:en inte att ladda ner, eller blir den inte som förhandsvisningen? Mejla oss, så rättar vi felet eller betalar tillbaka. Blir vi inte överens kan du vända dig till <a href="https://www.arn.se">Allmänna reklamationsnämnden</a>.</p>
+
+  <h2>Dina uppgifter</h2>
+  <p>Ditt CV sparas i din webbläsare och skickas aldrig till oss. När du köper skickas ett slumpat nummer för ditt CV till vår server, så att köpet kan kopplas till det. Stripe behandlar din e-postadress och dina betaluppgifter för att ta betalt, skicka kvitto och följa bokföringslagen. Vi ser e-postadressen och beloppet, men aldrig hela kortnumret. Du har rätt att få veta vilka uppgifter vi har om dig, få dem rättade och klaga hos <a href="https://www.imy.se">Integritetsskyddsmyndigheten</a>.</p>
+</main>
+<footer><p><a href="../index.html">Till startsidan</a></p></footer>
+</body>
+</html>

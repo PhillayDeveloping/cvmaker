@@ -2,7 +2,8 @@
 import { STORAGE_KEY, emptyCv, fileName, isEmpty, looksLikeCv, normalize } from './model.js';
 import { exampleCv } from './example.js';
 import { loadCvFonts, renderPages } from './render.js';
-import { UnsupportedText, createPdf, saveBlob } from './pdf.js';
+import { isPaidMode } from './prices.js';
+import { ShopError, checkAccess, isLocked, loadPdf, openPurchase, openShop, startShop } from './shop.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -91,10 +92,26 @@ export async function readPhoto(file) {
   }
 }
 
+export function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 /* ---------- Arkivmenyn ---------- */
 
-/** Kopplar knapparna med data-action. get ger CV:t som visas, replace byter ut det. */
-export function setupActions({ get, replace, host }) {
+/** Kopplar knapparna med data-action. get ger CV:t som visas, replace byter ut det, save sparar det. */
+export function setupActions({ get, replace: put, save, host }) {
+  const shop = { get, save };
+  const replace = (next) => {
+    put(next);
+    checkAccess(get()).catch(() => {}); // Filen kan vara ett CV som är köpt.
+  };
+  const keepNote = isPaidMode ? ' Har du köpt ditt CV följer köpet med filen.' : '';
+
   async function printCv() {
     await loadCvFonts(get());
     $('print').replaceChildren(...renderPages(get(), host));
@@ -111,35 +128,49 @@ export function setupActions({ get, replace, host }) {
         return;
       }
       const btns = document.querySelectorAll('[data-action="pdf"]');
-      if (btns[0].getAttribute('aria-busy')) return;
+      if (btns[0]?.getAttribute('aria-busy')) return;
       btns.forEach((b) => b.setAttribute('aria-busy', 'true'));
       try {
-        saveBlob(await createPdf(get(), host), fileName(get(), 'pdf'));
+        const pdf = await loadPdf(get());
+        if (!pdf) {
+          openShop(shop);
+          return;
+        }
+        saveBlob(await pdf.createPdf(get(), host), fileName(get(), 'pdf'));
         toast('PDF:en är nedladdad.');
       } catch (err) {
-        if (!(err instanceof UnsupportedText)) console.error(err);
-        const why = err instanceof UnsupportedText
+        if (err instanceof ShopError) {
+          toast(err.message);
+          return;
+        }
+        const missing = err.name === 'UnsupportedText';
+        if (!missing) console.error(err);
+        const why = missing
           ? `Typsnittet saknar tecknet ”${err.message}”.` : 'PDF:en gick inte att skapa.';
         if (await ask('Skriv ut till PDF i stället', `${why} Öppna utskriften och välj ”Spara som PDF” som skrivare, så kommer allt med.`, 'Öppna utskriften')) await printCv();
       } finally {
         btns.forEach((b) => b.removeAttribute('aria-busy'));
       }
     },
-    print: printCv,
+    async print() {
+      if (isLocked(get())) openShop({ ...shop, reason: 'Du kan skriva ut ditt CV när det är betalt. Då får du också en ren PDF utan vattenstämpel.' });
+      else await printCv();
+    },
+    purchase: () => openPurchase(shop),
     'save-file'() {
       saveBlob(new Blob([JSON.stringify(get(), null, 2)], { type: 'application/json' }), fileName(get(), 'json'));
       toast('Filen är sparad. Öppna den här igen när du vill fortsätta.');
     },
     'open-file': () => $('file').click(),
     async example() {
-      if (!isEmpty(get()) && !(await ask('Fyll i ett exempel?', 'Exemplet ersätter det du har skrivit. Spara som fil först om du vill ha kvar det.', 'Ersätt med exempel'))) return;
+      if (!isEmpty(get()) && !(await ask('Fyll i ett exempel?', `Exemplet ersätter det du har skrivit. Spara som fil först om du vill ha kvar det.${keepNote}`, 'Ersätt med exempel'))) return;
       const next = exampleCv();
       next.design = { ...get().design };
       replace(next);
     },
     async clear() {
       if (isEmpty(get())) return;
-      if (await ask('Rensa allt?', 'Ditt CV tas bort från den här webbläsaren. Det går inte att ångra om du inte har sparat det som fil.', 'Rensa allt')) replace(emptyCv());
+      if (await ask('Rensa allt?', `Ditt CV tas bort från den här webbläsaren. Det går inte att ångra om du inte har sparat det som fil.${keepNote}`, 'Rensa allt')) replace(emptyCv());
     },
   };
 
@@ -155,7 +186,7 @@ export function setupActions({ get, replace, host }) {
       toast('Filen gick inte att öppna. Välj en fil som du har sparat från Meritpärmen (.json).');
       return;
     }
-    if (!isEmpty(get()) && !(await ask('Öppna filen?', 'Innehållet i filen ersätter det du har skrivit här.', 'Öppna filen'))) return;
+    if (!isEmpty(get()) && !(await ask('Öppna filen?', `Innehållet i filen ersätter det du har skrivit här. Spara som fil först om du vill ha kvar det.${keepNote}`, 'Öppna filen'))) return;
     replace(normalize(raw));
   });
 
@@ -172,6 +203,11 @@ export function setupActions({ get, replace, host }) {
   });
 
   // Ctrl+P ska skriva ut CV:t, inte formuläret.
-  window.addEventListener('beforeprint', () => $('print').replaceChildren(...renderPages(get(), host)));
+  window.addEventListener('beforeprint', () => {
+    if (isLocked(get())) $('print').replaceChildren(h('p', { class: 'no-print' }, 'Förhandsvisningen går inte att skriva ut. Välj Ladda ner PDF i Meritpärmen i stället.'));
+    else $('print').replaceChildren(...renderPages(get(), host));
+  });
+  window.addEventListener('afterprint', () => $('print').replaceChildren());
+  startShop({ ...shop, download: actions.pdf });
   return actions;
 }

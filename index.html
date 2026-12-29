@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meritpärmen: skapa ditt CV gratis och utan konto</title>
-<meta name="description" content="Svara på några frågor, välj en mall och ladda ner ett färdigt CV som PDF. Gratis, utan konto. Dina svar stannar i din webbläsare.">
+<title>Meritpärmen: skapa ditt CV utan konto</title>
+<meta name="description" content="Svara på några frågor, välj en mall och ladda ner ett färdigt CV som PDF. Utan konto. Dina svar stannar i din webbläsare.">
 <meta name="theme-color" content="#0e5c4a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/cv.css">
 <link rel="stylesheet" href="css/binder.css">
 <link rel="stylesheet" href="css/landing.css">
+<script src="js/mode.js"></script>
 <script type="module" src="js/landing.js"></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
   <nav aria-label="Huvudmeny">
     <a href="#mallar">Mallar</a>
     <a href="#innehall">Vad ska vara med?</a>
+    <a class="if-paid" href="#pris">Pris</a>
     <a href="#fragor">Frågor</a>
   </nav>
 </header>
@@ -28,7 +30,7 @@
   <section class="hero">
     <div class="hero-text">
       <h1><span>Svara på frågor.</span> <span>Få ett CV.</span></h1>
-      <p>Klicka i det som stämmer på dig, så blir svaren till ett CV. Välj en mall och ladda ner en färdig PDF. Gratis och utan konto. Dina svar stannar i din webbläsare.</p>
+      <p>Klicka i det som stämmer på dig, så blir svaren till ett CV. Välj en mall och ladda ner en färdig PDF. <span class="if-free">Gratis och utan konto.</span><span class="if-paid">Det är gratis att prova, och du behöver inget konto.</span> Dina svar stannar i din webbläsare.</p>
       <div class="hero-cta">
         <a class="btn btn--sun" href="skapa/index.html" data-start>Skapa ditt CV</a>
         <a class="btn btn--line" href="#mallar">Se mallarna</a>
@@ -81,13 +83,29 @@
     </div>
   </section>
 
+  <section class="band if-paid" id="pris">
+    <div class="wrap">
+      <h2>Betala när du är nöjd</h2>
+      <p class="lead">Svara på frågorna, byt mall och se hela ditt CV innan du bestämmer dig. Du betalar för att få det som PDF utan vattenstämpel.</p>
+      <ul class="prices">
+        <li><h3>Ett CV</h3><p class="price" data-price="cv"></p><p data-price-info="cv"></p></li>
+        <li><h3>Obegränsat</h3><p class="price" data-price="sub"></p><p data-price-info="sub"></p></li>
+      </ul>
+      <p class="price-foot">Priserna är inklusive moms. <a href="villkor/index.html">Läs köpvillkoren</a></p>
+    </div>
+  </section>
+
   <section class="wrap faq" id="fragor">
     <h2>Frågor och svar</h2>
     <div>
-      <details><summary>Kostar det något?</summary><p>Nej. Du kan skapa, ändra och ladda ner ditt CV utan att betala eller lämna din e-postadress.</p></details>
+      <details class="if-paid"><summary>Vad kostar det?</summary><p>Det är gratis att skapa, ändra och förhandsgranska ditt CV. Du betalar när du vill ladda ner det som PDF: <span data-price="cv"></span> för ett CV, eller <span data-price="sub"></span> för så många du vill.</p></details>
+      <details class="if-paid"><summary>Kan jag ändra i CV:t när jag har betalat?</summary><p>Ja. <span data-price-info="cv"></span> Söker du många jobb och vill ha ett eget CV för varje är abonnemanget billigare.</p></details>
+      <details class="if-paid"><summary>Hur säger jag upp abonnemanget?</summary><p>Välj <b>Mitt köp</b> i menyn Arkiv och sedan <b>Hantera abonnemanget</b>. Det gäller månaden ut och förnyas sedan inte.</p></details>
+      <details class="if-paid"><summary>Varför har förhandsvisningen en vattenstämpel?</summary><p>Den försvinner när du har betalat. PDF:en har ingen vattenstämpel.</p></details>
+      <details class="if-free"><summary>Kostar det något?</summary><p>Nej. Du kan skapa, ändra och ladda ner ditt CV utan att betala eller lämna din e-postadress.</p></details>
       <details><summary>Måste jag skriva mycket själv?</summary><p>Nej. Du skriver namn, kontaktuppgifter och var du har jobbat och pluggat. Arbetsuppgifter, kunskaper och egenskaper klickar du i, och profiltexten sätts ihop av dina svar. Vill du hellre skriva allt själv går det också, i <a href="redigera/index.html">redigeraren</a>.</p></details>
       <details><summary>Är det en AI som skriver?</summary><p>Nej. Texterna byggs av färdiga formuleringar som du väljer mellan, direkt i din webbläsare. Du kan ändra varje ord innan du laddar ner.</p></details>
-      <details><summary>Var sparas mina uppgifter?</summary><p>I webbläsaren på den enhet du använder. Inget skickas till oss. Sitter du vid en lånad dator, till exempel på biblioteket, väljer du <b>Rensa allt</b> i menyn Arkiv när du är klar.</p></details>
+      <details><summary>Var sparas mina uppgifter?</summary><p>I webbläsaren på den enhet du använder. <span class="if-free">Inget skickas till oss.</span><span class="if-paid">Ditt CV skickas aldrig till oss. När du köper skickas bara ett slumpat nummer för ditt CV, och betalningen sköter Stripe.</span> Sitter du vid en lånad dator, till exempel på biblioteket, väljer du <b>Rensa allt</b> i menyn Arkiv när du är klar.</p></details>
       <details><summary>Kan jag fortsätta på en annan dator?</summary><p>Ja. Välj <b>Spara som fil</b> i menyn Arkiv, flytta filen och öppna den i Meritpärmen på den andra datorn. Filen är också en bra säkerhetskopia om du rensar webbläsaren.</p></details>
       <details><summary>Kan rekryteringssystem läsa PDF:en?</summary><p>Texten i PDF:en är riktig text som går att markera, söka i och kopiera. Ska du ladda upp ditt CV i ett system som fyller i fälten åt dig är en mall utan sidospalt säkrast, till exempel någon av de enkla eller klassiska.</p></details>
       <details><summary>Kan jag göra ett CV på engelska?</summary><p>Ja. Öppna <a href="redigera/index.html">redigeraren</a>. Under Utseende byter du språk på rubriker, månader och språknivåer. Din egen text översätter du själv.</p></details>
@@ -101,6 +119,6 @@
     </div>
   </section>
 </main>
-<footer class="foot wrap"><p>Meritpärmen använder inga kakor och ingen spårning.</p></footer>
+<footer class="foot wrap"><p>Meritpärmen använder inga kakor och ingen spårning. <span class="if-paid"><a href="villkor/index.html">Köpvillkor</a> · <a href="villkor/index.html#angra">Ångra ett köp</a></span></p></footer>
 </body>
 </html>

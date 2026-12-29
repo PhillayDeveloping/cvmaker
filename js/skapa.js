@@ -10,6 +10,9 @@ import {
 import { VARIANTS, hasLine, lower, profiles, refreshProfile, toggle, toggleLine } from './write.js';
 import { $, h, loadCv, setupActions, storeCv, toast } from './app.js';
 import { exampleCv } from './example.js';
+import { PLANS, isPaidMode } from './prices.js';
+import { isLocked, onAccess } from './shop.js';
+import { guard } from './protect.js';
 import { PAGE_H, PAGE_W, framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
 
 const CHAPTERS = { du: 'Du', jobb: 'Jobb', skola: 'Utbildning', kan: 'Kunskaper', profil: 'Profil', klart: 'Klart' };
@@ -423,6 +426,7 @@ const STEPS = {
         }, h('b', {}, it.level === 'fix' ? 'Rätta' : 'Tips'), h('span', {}, it.text))))),
         h('div', { class: 'finish' }, h('button', { type: 'button', class: 'btn btn--sun', 'data-action': 'pdf' }, 'Ladda ner PDF'),
           h('button', { type: 'button', class: 'btn btn--line', 'data-action': 'save-file' }, 'Spara som fil')),
+        isPaidMode && isLocked(cv) && h('p', { class: 'aside' }, `PDF:en kostar ${PLANS.cv.price} för det här CV:t. Med ett abonnemang för ${PLANS.sub.price} gör du så många du vill.`),
         h('p', { class: 'aside' }, 'Vill du lägga till foto eller referenser, eller ändra varje ord? ', h('a', { href: '../redigera/index.html' }, 'Öppna redigeraren'), '. Allt du har svarat följer med.'),
       ];
     },
@@ -558,7 +562,9 @@ async function drawThumbs() {
     const shown = { ...base, design: { ...cv.design, template: box.dataset.thumb } };
     await loadCvFonts(shown);
     if (mine !== thumbRun || !box.isConnected) return;
-    const frame = framePage(renderPages(shown, host)[0], box.clientWidth);
+    const page = await guard(renderPages(shown, host)[0], host, isLocked(cv), box.clientWidth);
+    if (mine !== thumbRun || !box.isConnected) return;
+    const frame = framePage(page, box.clientWidth);
     frame.inert = true;
     frame.setAttribute('aria-hidden', 'true');
     box.replaceChildren(frame);
@@ -606,16 +612,21 @@ async function preview() {
   if (mine !== run) return;
   const pages = renderPages(cv, host);
   const plain = pages[0].cloneNode(true);
-  shownPages = pages;
   if (pages.length !== pageCount) {
     pageCount = pages.length;
     if (step === 'klar') show();
   }
   mark(pages);
+  const locked = isLocked(cv);
+  const mini = await guard(plain, host, locked, 46);
+  const shown = [];
+  for (const [i, p] of pages.entries()) shown.push(await guard(p, host, locked, PAGE_W, `Förhandsvisning av ditt CV, sida ${i + 1}`));
+  if (mine !== run) return;
+  shownPages = shown;
   const { section } = current();
   const hit = pages.findLastIndex((p) => p.querySelector(`[data-section="${section}"]`));
   pageAt = ['klar', 'utseende'].includes(step) ? 0 : Math.max(0, hit);
-  $('mini-page').replaceChildren(framePage(plain, 46));
+  $('mini-page').replaceChildren(framePage(mini, 46));
   drawPage();
 }
 
@@ -632,16 +643,22 @@ function drawPage() {
 new ResizeObserver(fit).observe($('side'));
 window.addEventListener('resize', fit);
 
-$('mini').addEventListener('click', () => {
+$('mini').addEventListener('click', async () => {
   $('look').showModal();
   const w = Math.min(794, $('look-pages').clientWidth);
-  $('look-pages').replaceChildren(...renderPages(cv, host).map((p) => framePage(p, w)));
+  const pages = await Promise.all(renderPages(cv, host).map((p) => guard(p, host, isLocked(cv), PAGE_W)));
+  $('look-pages').replaceChildren(...pages.map((p) => framePage(p, w)));
 });
 
 /* ---------- Start ---------- */
 
+onAccess(() => {
+  $('look').close();
+  show();
+});
 setupActions({
   host,
+  save,
   get: () => cv,
   replace(next) {
     cv = next;

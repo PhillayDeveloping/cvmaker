@@ -103,6 +103,7 @@ export const BLANK = {
 export function emptyCv() {
   return {
     version: 1,
+    id: '', // Sätts när CV:t köps, så att köpet följer med när det sparas som fil.
     contact: { name: '', title: '', email: '', phone: '', city: '', linkedin: '', web: '', license: '', photo: '' },
     profile: '',
     work: [], education: [], skills: [], languages: [], courses: [], volunteer: [],
@@ -134,6 +135,7 @@ function shape(blank, raw) {
 export function normalize(raw) {
   const src = obj(raw);
   const cv = emptyCv();
+  if (typeof src.id === 'string' && /^[0-9a-f-]{36}$/.test(src.id)) cv.id = src.id;
   cv.contact = shape(cv.contact, { ...obj(src.contact), photo: '' });
   const photo = obj(src.contact).photo;
   if (typeof photo === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(photo)) cv.contact.photo = photo;

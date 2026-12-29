@@ -1,0 +1,27 @@
+// Sajten med betalning: npx wrangler deploy. Läs "Ta betalt" i README.md först.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "meritparmen",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // Det här får bara gå genom servern. Resten är vanliga filer.
+    "run_worker_first": ["/api/*", "/server/*", "/js/mode.js"]
+  },
+  // Priser i kronor inklusive moms. CV_DAYS: så länge ett köpt CV går att ändra och ladda ner igen.
+  "vars": {
+    "PRICE_CV": "49",
+    "PRICE_SUB": "99",
+    "CV_DAYS": "7",
+    // Visas i köpvillkoren. Måste vara ifyllda innan riktiga betalningar går att ta emot.
+    "SELLER_NAME": "",
+    "SELLER_ORGNR": "",
+    "SELLER_ADDRESS": "",
+    "SELLER_EMAIL": ""
+  },
+  // Högst 30 anrop i minuten från samma adress.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -17,7 +17,7 @@
 
 .toast { position: fixed; z-index: 30; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem); width: max-content; max-width: min(30rem, 92vw); padding: .85rem 1.2rem; border-radius: 8px; background: var(--ink); color: #fff; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
-dialog { width: min(29rem, 92vw); padding: 1.8rem; border: 0; border-radius: 10px; color: inherit; }
+dialog { width: min(29rem, 92vw); padding: 1.8rem; border: 0; border-radius: 10px; color: var(--ink); }
 dialog::backdrop { background: rgb(10 30 25 / .55); }
 dialog p { margin-top: .7rem; }
 .dialog-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.5rem; }
@@ -42,4 +42,43 @@ dialog p { margin-top: .7rem; }
   #print { display: block; }
   #print .cv { break-after: page; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #print .cv:last-child { break-after: auto; }
+}
+
+/* Vattenstämplad förhandsvisning, se js/protect.js */
+.flat { display: block; width: 210mm; height: 297mm; transform-origin: 0 0; }
+.sheet:has(.flat) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.no-print { padding: 25mm; font-size: 14pt; }
+
+/* Kassan */
+.shop { width: min(34rem, 94vw); max-height: 94vh; max-height: 94dvh; overflow-y: auto; }
+.shop h2 { font-size: 1.7rem; }
+.shop a, .as-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.as-link { padding: 0; border: 0; background: none; }
+.shop :focus-visible { outline-color: var(--ink); }
+.shop .btn--line:hover { background: rgb(23 35 31 / .08); }
+.plans { display: grid; gap: .6rem; margin-top: 1.2rem; }
+.plan { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .2rem .9rem; padding: .9rem 1.1rem; border-radius: 8px; background: var(--desk); cursor: pointer; }
+.plan:has(:checked) { background: var(--flik-1); }
+.plan:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.plan input, .consent input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--binder); }
+.plan input:focus-visible { outline: none; }
+.plan b { display: block; font: 700 1.2rem/1.2 var(--display); }
+.plan small { display: block; margin-top: .2rem; font-size: 1rem; line-height: 1.35; }
+.plan strong { font: 700 1.2rem/1.2 var(--display); text-align: right; }
+.consent { display: flex; align-items: flex-start; gap: .7rem; margin-top: 1.1rem; cursor: pointer; }
+.consent input { flex: none; margin-top: .15rem; }
+.fine { font-size: .97rem; color: var(--ink-2); }
+.test { padding: .6rem .8rem; border-radius: 6px; background: var(--desk); color: var(--ink); }
+.problem { color: var(--alert); font-weight: 700; }
+.code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: 1rem; padding: .7rem .8rem .7rem 1.1rem; border-radius: 8px; background: var(--desk); }
+.code b { font: 700 1.3rem/1.2 var(--display); font-variant-numeric: tabular-nums; user-select: all; }
+.code-form { margin-top: 1.1rem; }
+.code-form label { display: block; margin-bottom: .35rem; font-weight: 700; }
+.code-row { display: flex; gap: .5rem; }
+.shop .code-row input { flex: 1; min-width: 0; min-height: 2.75rem; padding: .5rem .8rem; border: 1.5px solid #82918c; border-radius: 6px; font-size: 1.1rem; text-transform: uppercase; }
+@media (max-width: 480px) {
+  dialog.shop { padding: 1.3rem; }
+  .plan { grid-template-columns: auto 1fr; }
+  .plan strong { grid-column: 2; text-align: left; }
+  .shop .dialog-row .btn { flex: 1 1 auto; }
 }
