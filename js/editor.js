@@ -2,7 +2,7 @@ import {
   ACCENTS, BLANK, FONTS, GROUPS, LABELS, LANG_LEVELS, SIZES, TEMPLATES,
   clean, containsPersonnummer, formatPeriod, isEmpty, isNewestFirst, newestFirst, review,
 } from './model.js';
-import { $, h, loadCv, readPhoto, setupActions, storeCv, toast } from './app.js';
+import { $, h, openDoc, readPhoto, setupActions, storeDoc, toast } from './app.js';
 import { exampleCv } from './example.js';
 import { isLocked, onAccess } from './shop.js';
 import { guard } from './protect.js';
@@ -14,7 +14,7 @@ const TABS = [
   ['templates', 'Mallar'], ['design', 'Utseende'], ['review', 'Granska'],
 ];
 
-let cv = loadCv();
+let cv = openDoc('cv');
 let tab = TABS.some((t) => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'contact';
 let pageCount = 1;
 let group = 'alla'; // Valt filter bland mallarna
@@ -23,7 +23,7 @@ const host = measureHost();
 
 /* ---------- Spara ---------- */
 
-const save = () => storeCv(cv);
+const save = () => storeDoc(cv);
 
 let timer;
 function changed() {

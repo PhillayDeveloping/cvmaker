@@ -17,7 +17,7 @@ const TEST_MODE = true;
   const on = choice ? choice === '1' : TEST_MODE;
   if (!on) return;
   window.MERIT = {
-    paid: true, test: true, demo: true, cv: 49, sub: 99, days: 7,
+    paid: true, test: true, demo: true, cv: 49, brev: 29, paket: 59, sub: 99, days: 7,
     seller: { name: 'Exempelbolaget', orgnr: '000000-0000', address: 'Exempelgatan 1, 123 45 Exempelstad', email: 'exempel@example.com' },
   };
   document.documentElement.classList.add('paid');

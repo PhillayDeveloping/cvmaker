@@ -1,4 +1,5 @@
-import { normalize } from './model.js';
+import { emptyLetter, normalize } from './model.js';
+import { followCv, refreshLetter } from './letter.js';
 
 // Påhittad person. Telefonnumret ligger i den serie som är reserverad för fiktiva nummer.
 export const exampleCv = () => normalize({
@@ -24,3 +25,16 @@ export const exampleCv = () => normalize({
   courses: [{ title: 'Förflyttningskunskap, instruktör', org: 'Regionen', year: '2022' }],
   references: { mode: 'request' },
 });
+
+/** Ett brev från samma person. */
+export function exampleLetter() {
+  const cv = exampleCv();
+  const doc = { ...emptyLetter(), job: 'Undersköterska', company: 'Björklidens rehabilitering', person: 'Anna Berg' };
+  followCv(doc, cv);
+  Object.assign(doc.answers, {
+    source: 'platsbanken', tasks: ['Mobilisering och förflyttning', 'Kontakt med anhöriga'], traits: ['Lugn', 'Noggrann'], reasons: ['hjalpa', 'rykte'], start: 'm2',
+    proud: 'Förra året tog jag fram en checklista för utskrivning som nu används på hela avdelningen',
+  });
+  refreshLetter(doc);
+  return normalize(doc);
+}

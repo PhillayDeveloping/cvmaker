@@ -1,6 +1,6 @@
 # Meritpärmen
 
-En svensk CV-byggare. Besökaren svarar på en fråga i taget, klickar i det som stämmer, ser CV:t växa fram på en A4-sida bredvid och laddar ner en PDF. Den som vill kan ändra allt för hand i redigeraren. Inget konto, och CV:t lämnar aldrig webbläsaren.
+En svensk byggare för CV:n och personliga brev. Besökaren svarar på en fråga i taget, klickar i det som stämmer, ser CV:t växa fram på en A4-sida bredvid och laddar ner en PDF. Den som vill kan ändra allt för hand i redigeraren. Brevet skrivs på samma sätt, hämtar uppgifter från CV:t och får samma utseende. Allt samlas i en pärm där man kan ha flera CV:n och brev. Inget konto, och inget av det lämnar webbläsaren.
 
 Sajten går att köra på två sätt: gratis, som vanliga filer på till exempel GitHub Pages, eller med betalning, bakom en liten server. Se [Ta betalt](#ta-betalt).
 
@@ -18,7 +18,12 @@ Det finns inget byggsteg. Lägg upp mappen som den är på valfri statisk webbpl
 | Fil | Gör |
 | --- | --- |
 | `index.html`, `js/landing.js` | Startsidan |
-| `skapa/index.html`, `js/skapa.js` | Frågorna |
+| `skapa/index.html`, `js/skapa.js` | Frågorna om CV:t |
+| `brev/index.html`, `js/brev.js` | Frågorna om det personliga brevet |
+| `js/flow.js` | Motorn som båda frågesidorna delar |
+| `parm/index.html`, `js/parm.js` | Din pärm: öppna, byt namn, kopiera och ta bort |
+| `js/library.js` | Läser och sparar CV:n och brev i webbläsaren |
+| `js/letter.js` | Skriver brevet av svaren. Regler, ingen AI. |
 | `redigera/index.html`, `js/editor.js` | Redigeraren |
 | `js/app.js` | Det som frågorna och redigeraren delar: spara, meddelanden, menyn Arkiv |
 | `js/bank.js` | Yrken, arbetsuppgifter, kunskaper och utbildningar att välja mellan |
@@ -35,7 +40,7 @@ Det finns inget byggsteg. Lägg upp mappen som den är på valfri statisk webbpl
 
 **Nytt yrke:** lägg till det i `FIELDS` i `js/bank.js` med minst sex arbetsuppgifter, skrivna som substantiv.
 
-**Byta namn på sajten:** sök efter `Meritpärmen` i `index.html`, `skapa/`, `redigera/`, `villkor/`, `js/`, `server/` och `README.md`.
+**Byta namn på sajten:** sök efter `Meritpärmen` i `index.html`, `skapa/`, `brev/`, `parm/`, `redigera/`, `villkor/`, `js/`, `server/` och `README.md`.
 
 ## Ta betalt
 
@@ -62,8 +67,10 @@ Betala med kortnummer `4242 4242 4242 4242`.
 
 **Så fungerar det**
 
-- Ett enstaka köp hör till ett CV (`cv.id`) och gäller i `CV_DAYS` dagar. Den som har betalat kan ändra fritt i det CV:t under tiden, för servern ser aldrig innehållet.
-- Abonnemanget gäller alla CV:n tills det sägs upp. Swish fungerar inte för abonnemang, bara kort och liknande.
+- Priserna står i `wrangler.jsonc`: `PRICE_CV`, `PRICE_BREV`, `PRICE_PAKET` (ett av varje) och `PRICE_SUB`.
+- Ett enstaka köp hör till ett CV eller brev (dess `id`) och gäller i `CV_DAYS` dagar. En kopia får ett nytt id och betalas för sig. Den som har betalat kan ändra fritt i det under tiden, för servern ser aldrig innehållet.
+- Ett paket hör till ett CV och ett brev. Finns inte det ena än sparas platsen i webbläsaren och används för nästa som skapas.
+- Abonnemanget gäller alla CV:n och brev tills det sägs upp. Swish fungerar inte för abonnemang, bara kort och liknande.
 - Varje köp får en kod. Den låser upp köpet i en annan webbläsare.
 - En återbetalning i Stripe stänger av köpet direkt.
 
@@ -71,7 +78,7 @@ Betala med kortnummer `4242 4242 4242 4242`.
 
 ## Bra att veta
 
-- Uppgifterna ligger i `localStorage` i besökarens webbläsare. De flyttas mellan datorer med Arkiv, Spara som fil.
+- Uppgifterna ligger i `localStorage` i besökarens webbläsare. De flyttas mellan datorer med Arkiv, Spara som fil. Ett CV från tiden då det bara gick att ha ett flyttas in i pärmen automatiskt.
 - Typsnitten täcker latinska tecken. Skriver någon till exempel arabiska eller kyrilliska erbjuds utskrift till PDF i stället.
 - Fonterna finns som `woff2` för webben och `woff` för PDF:en, eftersom fontkit inte kan plocka ut enskilda tecken ur `woff2`. Lägger du till ett typsnitt: lägg `woff2`-filerna i `fonts/`, kör `python3 tools/make-pdf-fonts.py` och lägg till det i `css/fonts.css` och `FONTS`.
 

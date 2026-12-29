@@ -107,7 +107,7 @@ function paint(ctx, page) {
   }
 }
 
-/** Sidan som får visas: den riktiga när CV:t är betalt, annars en vattenstämplad bild. width: hur stor den ska visas. */
+/** Sidan som får visas: den riktiga när CV:t eller brevet är betalt, annars en vattenstämplad bild. width: hur stor den ska visas. */
 export async function guard(page, host, locked, width, label = 'Förhandsvisning av ditt CV') {
   if (!locked) return page;
   // Små miniatyrer får små bilder, så att de inte går att förstora till något användbart.

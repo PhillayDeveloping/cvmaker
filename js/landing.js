@@ -1,5 +1,6 @@
-import { GROUPS, STORAGE_KEY, TEMPLATES, isEmpty, normalize } from './model.js';
-import { exampleCv } from './example.js';
+import { GROUPS, TEMPLATES } from './model.js';
+import { exampleCv, exampleLetter } from './example.js';
+import { list as saved, migrate } from './library.js';
 import { PLANS, isPaidMode } from './prices.js';
 import { framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
 
@@ -40,14 +41,30 @@ TIPS.forEach(([key, label], i) => {
 if (isPaidMode) {
   for (const n of document.querySelectorAll('[data-price]')) n.textContent = PLANS[n.dataset.price].price;
   for (const n of document.querySelectorAll('[data-price-info]')) n.textContent = PLANS[n.dataset.priceInfo].info;
+  for (const n of document.querySelectorAll('[data-price-save]')) {
+    n.textContent = PLANS[n.dataset.priceSave].save;
+    n.hidden = !n.textContent;
+  }
 }
+
+try {
+  migrate();
+  const count = saved('cv').length;
+  const all = count + saved('brev').length;
+  document.getElementById('to-binder').hidden = !all;
+  if (all > 1) {
+    for (const a of document.querySelectorAll('[data-start]')) Object.assign(a, { textContent: 'Öppna din pärm', href: 'parm/index.html' });
+  } else if (count) {
+    for (const a of document.querySelectorAll('[data-start]')) a.textContent = 'Fortsätt på ditt CV';
+  }
+} catch { /* Lagringen är avstängd eller full. */ }
 
 const frames = [];
 function fit() {
   for (const [frame, box] of frames) if (box.clientWidth) scaleFrame(frame, box.clientWidth);
 }
-async function place(template, box) {
-  const shown = { ...cv, design: { ...cv.design, template } };
+async function place(template, box, doc = cv) {
+  const shown = { ...doc, design: { ...cv.design, template } };
   await loadCvFonts(shown);
   const frame = framePage(renderPages(shown, host)[0], box.clientWidth);
   box.replaceChildren(frame);
@@ -106,11 +123,6 @@ more.addEventListener('click', () => {
 await place('rak', sheet);
 requestAnimationFrame(() => requestAnimationFrame(() => choose('profile')));
 await showTemplates();
+await place('delad', document.querySelector('.pair-cv'));
+await place('delad', document.querySelector('.pair-letter'), exampleLetter());
 new ResizeObserver(fit).observe(document.body);
-
-try {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && !isEmpty(normalize(JSON.parse(saved)))) {
-    for (const a of document.querySelectorAll('[data-start]')) a.textContent = 'Fortsätt på ditt CV';
-  }
-} catch { /* Ingen sparad data att fortsätta på. */ }

@@ -17,9 +17,10 @@ if (conf.paid) {
 const REFUSED = {
   unknown: 'Vi hittar inget köp med den koden. Kontrollera den mot kvittot.',
   'too-late': 'Det har gått mer än 14 dagar sedan köpet, så det går inte att ångra. Ett abonnemang kan du alltid säga upp under Mitt köp i menyn Arkiv.',
-  delivered: 'PDF:en är redan nedladdad, och då upphörde ångerrätten. Är något fel med ditt CV? Mejla oss, så hjälper vi dig.',
+  delivered: 'PDF:en är redan nedladdad, och då upphörde ångerrätten. Är något fel med den? Mejla oss, så hjälper vi dig.',
 };
-const what = (r) => `${r.plan === 'sub' ? 'abonnemanget med obegränsat antal CV:n' : 'köpet av ett CV'} (kod ${r.code}, ${r.amount.toLocaleString('sv-SE')} kr)`;
+const BOUGHT = { cv: 'köpet av ett CV', brev: 'köpet av ett personligt brev', paket: 'köpet av ett CV och ett personligt brev', sub: 'abonnemanget med obegränsat antal CV:n och brev' };
+const what = (r) => `${BOUGHT[r.plan]} (kod ${r.code}, ${r.amount.toLocaleString('sv-SE')} kr)`;
 const time = (iso) => new Date(iso).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short' });
 
 async function send(button, confirm) {

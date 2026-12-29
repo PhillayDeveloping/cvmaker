@@ -1,6 +1,6 @@
 // Servern: tar betalt via Stripe och lämnar ut PDF-koden till den som har betalat. Körs som en Cloudflare Worker.
 // Här finns ingen databas. Stripe vet vem som har betalat, och webbläsaren sparar bara numret på köpet.
-// CV:t skickas aldrig hit, bara ett slumpat id för det.
+// CV:t och brevet skickas aldrig hit, bara slumpade id:n för dem.
 
 const APP = 'meritparmen';
 const DAY = 86_400;
@@ -27,6 +27,8 @@ export function settings(env) {
     paid: true,
     test: !/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY ?? ''),
     cv: Number(env.PRICE_CV) || 49,
+    brev: Number(env.PRICE_BREV) || 29,
+    paket: Number(env.PRICE_PAKET) || 59,
     sub: Number(env.PRICE_SUB) || 99,
     days: Number(env.CV_DAYS) || 7,
     seller: { name: env.SELLER_NAME ?? '', orgnr: env.SELLER_ORGNR ?? '', address: env.SELLER_ADDRESS ?? '', email: env.SELLER_EMAIL ?? '' },
@@ -71,7 +73,22 @@ async function stripe(env, method, path, data, idempotencyKey) {
 
 const CODE = /^[2-9A-HJ-NP-Z]{12}$/;
 const SESSION = /^cs_(test|live)_[A-Za-z0-9]{10,250}$/;
-const CV_ID = /^[0-9a-f-]{36}$/;
+const ID = /^[0-9a-f-]{36}$/;
+// needs: vad köpet gäller. Varje CV och brev har ett eget id och betalas för sig.
+const PLANS = {
+  cv: { name: 'ett CV', needs: ['cv'] },
+  brev: { name: 'ett personligt brev', needs: ['brev'] },
+  paket: { name: 'ett CV och ett personligt brev', needs: ['cv', 'brev'] },
+  sub: { name: 'obegränsat antal CV:n och brev', needs: [] },
+};
+const PAGES = ['skapa', 'redigera', 'brev'];
+/** Tillbaka till sidan och dokumentet som köpet startade från. */
+const pageUrl = (origin, from, doc, query = '') => {
+  const page = PAGES.includes(from) ? from : 'skapa';
+  const id = ID.test(doc ?? '') ? `id=${doc}` : '';
+  const search = [id, query].filter(Boolean).join('&');
+  return `${origin}/${page}/${search ? `?${search}` : ''}${page === 'redigera' ? '' : '#klar'}`;
+};
 
 export const tidyCode = (text) => String(text ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 const showCode = (code) => code.match(/.{4}/g).join('-');
@@ -82,13 +99,14 @@ const getSession = (env, id) => {
   return stripe(env, 'GET', `checkout/sessions/${id}`, { expand: ['payment_intent.latest_charge', 'subscription'] });
 };
 
-/** Vad ger köpet rätt till just nu? */
-export function judge(session, cv, conf, time = now()) {
+/** Vad ger köpet rätt till just nu? doc: id för det CV eller brev som ska öppnas. */
+export function judge(session, doc, conf, time = now()) {
   const { app, plan, code } = session.metadata ?? {};
   if (app !== APP) return { ok: false, reason: 'unknown' };
   if (session.status === 'expired') return { ok: false, reason: 'unknown' };
   if (session.status !== 'complete' || session.payment_status !== 'paid') return { ok: false, reason: 'unpaid' };
-  const base = { plan, code: showCode(code) };
+  const { cv, brev } = session.metadata;
+  const base = { plan, code: showCode(code), ...(cv && { cv }), ...(brev && { brev }) };
   if (plan === 'sub') {
     const s = session.subscription;
     // past_due: kortet nekades vid en förnyelse och Stripe försöker igen. Stäng inte ute någon under tiden.
@@ -99,13 +117,14 @@ export function judge(session, cv, conf, time = now()) {
   if (session.payment_intent?.status !== 'succeeded' || !charge || charge.refunded || charge.disputed) return { ...base, ok: false, reason: 'ended' };
   const until = charge.created + conf.days * DAY;
   if (time > until) return { ...base, ok: false, reason: 'ended' };
-  if (cv !== session.metadata.cv) return { ...base, ok: false, reason: 'other-cv' };
+  if (!doc || ![cv, brev].includes(doc)) return { ...base, ok: false, reason: 'other-doc' };
   return { ...base, ok: true, until };
 }
 
-async function checkout(env, conf, origin, { plan, cv, from, consent }) {
-  if (!['cv', 'sub'].includes(plan) || !CV_ID.test(cv ?? '')) throw new Fail(400, 'bad-request');
-  if (plan === 'cv' && consent !== true) throw new Fail(400, 'consent');
+async function checkout(env, conf, origin, { plan, from, doc, consent, ...ids }) {
+  const what = Object.hasOwn(PLANS, plan ?? '') ? PLANS[plan] : null;
+  if (!what || what.needs.some((type) => !ID.test(ids[type] ?? ''))) throw new Fail(400, 'bad-request');
+  if (plan !== 'sub' && consent !== true) throw new Fail(400, 'consent');
   // Lagen kräver att köparen får veta vem som säljer. Ta inte emot riktiga pengar förrän det är ifyllt.
   if (!env.STRIPE_SECRET_KEY || (!conf.test && Object.values(conf.seller).some((v) => !v))) {
     console.error('STRIPE_SECRET_KEY eller någon av SELLER_-uppgifterna saknas');
@@ -113,8 +132,7 @@ async function checkout(env, conf, origin, { plan, cv, from, consent }) {
   }
   const sub = plan === 'sub';
   const code = newCode();
-  const back = `${origin}/${from === 'redigera' ? 'redigera' : 'skapa'}/`;
-  const metadata = { app: APP, plan, code, ...(sub ? {} : { cv, samtycke: new Date().toISOString() }) };
+  const metadata = { app: APP, plan, code, ...Object.fromEntries(what.needs.map((type) => [type, ids[type]])), ...(sub ? {} : { samtycke: new Date().toISOString() }) };
   const session = await stripe(env, 'POST', 'checkout/sessions', {
     mode: sub ? 'subscription' : 'payment',
     locale: 'sv',
@@ -122,27 +140,27 @@ async function checkout(env, conf, origin, { plan, cv, from, consent }) {
       quantity: 1,
       price_data: {
         currency: 'sek',
-        unit_amount: Math.round((sub ? conf.sub : conf.cv) * 100),
+        unit_amount: Math.round(conf[plan] * 100),
         tax_behavior: 'inclusive',
         // Namnet hamnar på kvittot, och därmed koden.
-        product_data: { name: `Meritpärmen, ${sub ? 'obegränsat antal CV:n' : 'ett CV'}. Din kod: ${showCode(code)}` },
+        product_data: { name: `Meritpärmen, ${what.name}. Din kod: ${showCode(code)}` },
         ...(sub ? { recurring: { interval: 'month' } } : {}),
       },
     }],
-    success_url: `${back}?kop={CHECKOUT_SESSION_ID}${from === 'redigera' ? '' : '#klar'}`,
-    cancel_url: `${back}${from === 'redigera' ? '' : '#klar'}`,
+    success_url: pageUrl(origin, from, doc, 'kop={CHECKOUT_SESSION_ID}'),
+    cancel_url: pageUrl(origin, from, doc),
     metadata,
     ...(sub ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
   });
   return { url: session.url, session: session.id };
 }
 
-async function access(env, conf, { session: id, cv, download }) {
+async function access(env, conf, { session: id, doc, download }) {
   const session = await getSession(env, id);
-  const result = judge(session, cv, conf);
+  const result = judge(session, doc, conf);
   if (!result.ok || !download) return result;
-  // Ångerrätten på ett enstaka CV upphör när PDF:en hämtas, så det behöver synas på köpet.
-  if (result.plan === 'cv' && !session.payment_intent.metadata.hamtad) {
+  // Ångerrätten på ett enstaka köp upphör när PDF:en hämtas, så det behöver synas på köpet.
+  if (result.plan !== 'sub' && !session.payment_intent.metadata.hamtad) {
     await stripe(env, 'POST', `payment_intents/${session.payment_intent.id}`, { metadata: { hamtad: new Date().toISOString() } });
   }
   return { ...result, grant: await makeGrant(env) };
@@ -163,12 +181,12 @@ async function findByCode(env, text) {
 async function restore(env, conf, { code }) {
   const id = await findByCode(env, code);
   const session = await getSession(env, id);
-  const { cv = '' } = session.metadata;
-  return { ...judge(session, cv, conf), session: id, cv };
+  const { cv, brev } = session.metadata;
+  return { ...judge(session, cv ?? brev, conf), session: id };
 }
 
 /** Stripes egen sida för att byta kort, se kvitton och säga upp. */
-async function portal(env, origin, { session: id, from }) {
+async function portal(env, origin, { session: id, from, doc }) {
   const session = await getSession(env, id);
   if (session.metadata?.app !== APP || !session.subscription) throw new Fail(400, 'unknown');
   const list = await stripe(env, 'GET', 'billing_portal/configurations', { active: true, limit: 100 });
@@ -181,7 +199,7 @@ async function portal(env, origin, { session: id, from }) {
     },
   });
   const { url } = await stripe(env, 'POST', 'billing_portal/sessions', {
-    customer: session.customer, configuration: configuration.id, locale: 'sv', return_url: `${origin}/${from === 'redigera' ? 'redigera' : 'skapa'}/`,
+    customer: session.customer, configuration: configuration.id, locale: 'sv', return_url: pageUrl(origin, from, doc),
   });
   return { url };
 }
@@ -196,7 +214,7 @@ async function withdraw(env, { code, name, confirm }) {
   const bought = sub?.start_date ?? session.payment_intent?.latest_charge?.created ?? session.created;
   // Dagen för köpet räknas inte med, därav en extra dag.
   if (now() > bought + (WITHDRAW_DAYS + 1) * DAY) return { ok: false, reason: 'too-late' };
-  if (plan === 'cv' && session.payment_intent?.metadata.hamtad) return { ok: false, reason: 'delivered' };
+  if (plan !== 'sub' && session.payment_intent?.metadata.hamtad) return { ok: false, reason: 'delivered' };
   const what = { plan, code: showCode(session.metadata.code), amount: session.amount_total / 100, bought };
   if (!confirm) return { ok: true, ...what };
 

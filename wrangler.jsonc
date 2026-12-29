@@ -10,9 +10,11 @@
     // Det här får bara gå genom servern. Resten är vanliga filer.
     "run_worker_first": ["/api/*", "/server/*", "/js/mode.js"]
   },
-  // Priser i kronor inklusive moms. CV_DAYS: så länge ett köpt CV går att ändra och ladda ner igen.
+  // Priser i kronor inklusive moms. PRICE_PAKET: ett CV och ett brev tillsammans. CV_DAYS: så länge ett köpt CV eller brev går att ändra och ladda ner igen.
   "vars": {
     "PRICE_CV": "49",
+    "PRICE_BREV": "29",
+    "PRICE_PAKET": "59",
     "PRICE_SUB": "99",
     "CV_DAYS": "7",
     // Visas i köpvillkoren. Måste vara ifyllda innan riktiga betalningar går att ta emot.

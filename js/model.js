@@ -1,6 +1,4 @@
-// Datamodell för ett CV. Inga DOM-beroenden, så allt här går att testa i Node.
-
-export const STORAGE_KEY = 'meritparmen.cv';
+// Datamodell för CV:n och personliga brev. Inga DOM-beroenden, så allt här går att testa i Node.
 
 export const GROUPS = { enkel: 'Enkla', klassisk: 'Klassiska', spalt: 'Med sidospalt', farg: 'Färgstarka' };
 
@@ -103,7 +101,10 @@ export const BLANK = {
 export function emptyCv() {
   return {
     version: 1,
-    id: '', // Sätts när CV:t köps, så att köpet följer med när det sparas som fil.
+    type: 'cv',
+    id: '', // Slumpat. Köpet hör till det, så det följer med när CV:t sparas som fil.
+    label: '', // Namnet i pärmen. Tomt betyder att titeln används.
+    updated: 0,
     contact: { name: '', title: '', email: '', phone: '', city: '', linkedin: '', web: '', license: '', photo: '' },
     profile: '',
     work: [], education: [], skills: [], languages: [], courses: [], volunteer: [],
@@ -115,6 +116,26 @@ export function emptyCv() {
     answers: { traits: [], goal: '', variant: '', auto: '', step: '' },
   };
 }
+
+/** Ett personligt brev. contact har samma form som i ett CV, så att sidhuvudet kan ritas på samma sätt. */
+export function emptyLetter() {
+  const { contact, design } = emptyCv();
+  return {
+    version: 1,
+    type: 'brev',
+    id: '', label: '', updated: 0,
+    cv: '', // Id för CV:t som brevet hör till
+    contact,
+    work: [], education: [], // Kopierade från CV:t, så att brevet klarar sig om CV:t tas bort
+    job: '', company: '', person: '',
+    subject: '', text: '',
+    design,
+    // autoSubject och auto: det som senast skrevs åt personen. from: det som kopierades från CV:t.
+    answers: { source: '', years: '', tasks: [], traits: [], reasons: [], proud: '', why: '', start: '', variant: 'rak', autoSubject: '', auto: '', from: '', step: '' },
+  };
+}
+export const isLetter = (doc) => doc.type === 'brev';
+export const ID = /^[0-9a-f-]{36}$/;
 
 /** Städar inklistrad text: osynliga tecken bort, hårt bindestreck blir vanligt, å som a + ring blir å. */
 export const clean = (text) => text.normalize('NFC').replace(/[\u00ad\u200b\u2060\ufeff]/g, '').replace(/\u2011/g, '-');
@@ -131,12 +152,49 @@ function shape(blank, raw) {
   return out;
 }
 
-/** Gör om vad som helst (sparad data, öppnad fil) till ett giltigt CV. */
+const design = (raw) => {
+  const d = obj(raw);
+  return {
+    template: pick(d.template, TEMPLATES, 'rak'),
+    accent: pick(d.accent, ACCENTS, ''),
+    font: pick(d.font, FONTS, ''),
+    size: pick(d.size, SIZES, 'normal'),
+    lang: d.lang === 'en' ? 'en' : 'sv',
+  };
+};
+
+/** Det som CV:n och brev har gemensamt. */
+function common(doc, src) {
+  if (typeof src.id === 'string' && ID.test(src.id)) doc.id = src.id;
+  doc.label = str(src.label, 80).trim();
+  doc.updated = Number.isFinite(src.updated) ? src.updated : 0;
+  doc.contact = shape(doc.contact, { ...obj(src.contact), photo: '' });
+  doc.design = design(src.design);
+}
+
+function normalizeLetter(src) {
+  const doc = emptyLetter();
+  common(doc, src);
+  doc.design.lang = 'sv';
+  if (typeof src.cv === 'string' && ID.test(src.cv)) doc.cv = src.cv;
+  for (const key of ['work', 'education']) doc[key] = arr(src[key]).map((x) => shape(BLANK[key], x));
+  for (const key of ['job', 'company', 'person', 'subject']) doc[key] = str(src[key], 200);
+  doc.text = str(src.text, 10_000);
+  const a = obj(src.answers);
+  const words = (v) => arr(v).map((x) => str(x, 200).trim()).filter(Boolean);
+  for (const key of ['source', 'years', 'start', 'step']) doc.answers[key] = str(a[key], 30);
+  for (const key of ['proud', 'why', 'autoSubject', 'auto', 'from']) doc.answers[key] = str(a[key], 10_000);
+  for (const key of ['tasks', 'traits', 'reasons']) doc.answers[key] = words(a[key]).slice(0, 4);
+  if (['kort', 'rak', 'varm'].includes(a.variant)) doc.answers.variant = a.variant;
+  return doc;
+}
+
+/** Gör om vad som helst (sparad data, öppnad fil) till ett giltigt CV eller brev. */
 export function normalize(raw) {
   const src = obj(raw);
+  if (src.type === 'brev') return normalizeLetter(src);
   const cv = emptyCv();
-  if (typeof src.id === 'string' && /^[0-9a-f-]{36}$/.test(src.id)) cv.id = src.id;
-  cv.contact = shape(cv.contact, { ...obj(src.contact), photo: '' });
+  common(cv, src);
   const photo = obj(src.contact).photo;
   if (typeof photo === 'string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(photo)) cv.contact.photo = photo;
   cv.profile = str(src.profile);
@@ -149,14 +207,6 @@ export function normalize(raw) {
     people: arr(refs.people).map((x) => shape(BLANK.people, x)),
   };
   cv.other = shape(cv.other, src.other);
-  const d = obj(src.design);
-  cv.design = {
-    template: pick(d.template, TEMPLATES, 'rak'),
-    accent: pick(d.accent, ACCENTS, ''),
-    font: pick(d.font, FONTS, ''),
-    size: pick(d.size, SIZES, 'normal'),
-    lang: d.lang === 'en' ? 'en' : 'sv',
-  };
   const order = arr(src.order).filter((s, i, a) => SECTIONS.includes(s) && a.indexOf(s) === i);
   cv.order = [...order, ...SECTIONS.filter((s) => !order.includes(s))];
   const a = obj(src.answers);
@@ -171,12 +221,14 @@ export function normalize(raw) {
 }
 
 /** Är det här en fil från Meritpärmen? */
-export const looksLikeCv = (raw) => Object.hasOwn(obj(raw), 'contact') && Object.hasOwn(obj(raw), 'work');
+export const looksLikeDoc = (raw) => Object.hasOwn(obj(raw), 'contact') && Object.hasOwn(raw, 'work');
 
 export const hasText = (entry) =>
   Object.entries(entry).some(([k, v]) => k !== 'level' && typeof v === 'string' && v.trim() !== '');
 
 export function isEmpty(cv) {
+  // Kontaktuppgifterna hämtas från CV:t, så de räknas inte som något man har skrivit.
+  if (isLetter(cv)) return ![cv.job, cv.company, cv.person, cv.text, cv.answers.proud, cv.answers.why].some((v) => v.trim());
   return !hasText(cv.contact) && !cv.profile.trim() && !cv.skills.length && !hasText(cv.other) &&
     cv.references.mode === 'none' &&
     ['work', 'education', 'volunteer', 'courses', 'languages'].every((k) => !cv[k].some(hasText));
@@ -248,7 +300,14 @@ export const displayUrl = (v) => v.trim().replace(/^https?:\/\/(www\.)?/i, '').r
 
 export function fileName(cv, ext) {
   const name = cv.contact.name.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ');
-  return `CV${name ? ` ${name}` : ''}.${ext}`;
+  return `${isLetter(cv) ? 'Personligt brev' : 'CV'}${name ? ` ${name}` : ''}.${ext}`;
+}
+
+/** Det som CV:t eller brevet heter i pärmen. */
+export function docName(doc) {
+  if (doc.label) return doc.label;
+  if (isLetter(doc)) return [doc.job, doc.company].map((s) => s.trim()).filter(Boolean).join(', ') || 'Brev utan namn';
+  return doc.contact.title.trim() || 'CV utan titel';
 }
 
 /** Genomgång inför nedladdning. level: fix = bör rättas, tip = tips. */

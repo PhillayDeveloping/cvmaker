@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Din pärm | Meritpärmen</title>
+<meta name="description" content="Alla CV:n och personliga brev som du har sparat i den här webbläsaren.">
+<meta name="theme-color" content="#0e5c4a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/cv.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/parm.css">
+<script src="../js/mode.js"></script>
+<script type="module" src="../js/parm.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#fff"/><g fill="#0e5c4a"><circle cx="16" cy="5.5" r="2.4"/><circle cx="16" cy="11.5" r="2.4"/><circle cx="16" cy="20.5" r="2.4"/><circle cx="16" cy="26.5" r="2.4"/></g></svg><span>Meritpärmen</span></a>
+</header>
+
+<main class="shelf">
+  <h1>Din pärm</h1>
+  <p class="lead">Allt sparas i den här webbläsaren, på den här enheten. <span class="if-paid">Varje CV och brev betalas för sig när du laddar ner det. Har du abonnemang ingår alla.</span></p>
+  <section aria-labelledby="cvs-title" style="--flik:var(--flik-1)">
+    <h2 id="cvs-title">CV:n</h2>
+    <div class="paper"><ul id="cvs"></ul><a class="btn btn--main" href="../skapa/index.html?ny">Nytt CV</a></div>
+  </section>
+  <section aria-labelledby="letters-title" style="--flik:var(--flik-4)">
+    <h2 id="letters-title">Personliga brev</h2>
+    <div class="paper"><ul id="letters"></ul><a class="btn btn--main" href="../brev/index.html?ny">Nytt brev</a></div>
+  </section>
+  <p class="clear"><button type="button" class="as-link" id="clear">Rensa allt</button></p>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-row">
+      <button class="btn btn--line" value="no">Avbryt</button>
+      <button class="btn btn--main" value="yes" id="confirm-yes"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rename" aria-labelledby="rename-title">
+  <form method="dialog">
+    <h2 id="rename-title">Byt namn</h2>
+    <p><label for="rename-name">Namnet syns bara för dig.</label></p>
+    <input id="rename-name" type="text" maxlength="80" autocomplete="off">
+    <div class="dialog-row">
+      <button class="btn btn--line" type="button" id="rename-no">Avbryt</button>
+      <button class="btn btn--main" value="yes">Spara</button>
+    </div>
+  </form>
+</dialog>
+<noscript><p style="padding:2rem">Meritpärmen behöver JavaScript för att fungera. Slå på det i webbläsaren och ladda om sidan.</p></noscript>
+</body>
+</html>
