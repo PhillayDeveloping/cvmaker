@@ -63,7 +63,7 @@ const items = all.map(([id, t], i) => {
   const li = document.createElement('li');
   li.innerHTML = '<a><div class="thumb"><div class="thumb-in" aria-hidden="true"></div></div><strong></strong><span></span></a>';
   const a = li.firstElementChild;
-  a.href = `skapa/?mall=${id}`;
+  a.href = `skapa/index.html?mall=${id}`;
   a.style.setProperty('--tone', `var(--flik-${(i % 5) + 1})`);
   a.querySelector('strong').textContent = t.name;
   a.querySelector('span').textContent = t.info;

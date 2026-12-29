@@ -419,11 +419,11 @@ const STEPS = {
       return [
         ...question(fixes ? 'Nästan klart' : 'Ditt CV är klart', fixes ? 'Rätta det här innan du skickar ditt CV.' : 'Läs igenom det en gång och be gärna någon annan göra det också.'),
         items.length > 0 && h('ul', { class: 'review' }, items.map((it) => h('li', { class: it.level }, h('button', {
-          type: 'button', onclick: () => { if (to(it)) go(to(it)); else location.href = `../redigera/#${it.tab}`; },
+          type: 'button', onclick: () => { if (to(it)) go(to(it)); else location.href = `../redigera/index.html#${it.tab}`; },
         }, h('b', {}, it.level === 'fix' ? 'Rätta' : 'Tips'), h('span', {}, it.text))))),
         h('div', { class: 'finish' }, h('button', { type: 'button', class: 'btn btn--sun', 'data-action': 'pdf' }, 'Ladda ner PDF'),
           h('button', { type: 'button', class: 'btn btn--line', 'data-action': 'save-file' }, 'Spara som fil')),
-        h('p', { class: 'aside' }, 'Vill du lägga till foto eller referenser, eller ändra varje ord? ', h('a', { href: '../redigera/' }, 'Öppna redigeraren'), '. Allt du har svarat följer med.'),
+        h('p', { class: 'aside' }, 'Vill du lägga till foto eller referenser, eller ändra varje ord? ', h('a', { href: '../redigera/index.html' }, 'Öppna redigeraren'), '. Allt du har svarat följer med.'),
       ];
     },
   },

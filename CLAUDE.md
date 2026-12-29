@@ -27,6 +27,7 @@ Swedish CV builder. Static site, no build step, no server, no third-party reques
 - Saved CVs must keep loading. New fields need a default in `emptyCv()` and handling in `normalize()`, which also guards against bad files.
 - Both pages edit the same CV. Tasks picked in the questions are stored as `- ` lines in `desc`, so there is no second copy. Answers that are not visible in the CV live in `cv.answers`.
 - Never overwrite a profile the visitor has edited (`refreshProfile` compares with `answers.auto`).
+- Link to pages with `index.html` in the address, so that branch previews on hosts without directory indexes work.
 - Insert user text with `textContent` or `append`, never `innerHTML`.
 - In `css/cv.css`, do not use `text-transform`, `letter-spacing`, `opacity`, shadows, gradients or pseudo-elements. The PDF export cannot see them. Solid backgrounds, borders, `border-radius` and images work.
 - Colours in `ACCENTS` need at least 4.5:1 contrast against white (tested).
