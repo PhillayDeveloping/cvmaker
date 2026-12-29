@@ -1,0 +1,11 @@
+{
+  "name": "meritparmen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Svensk CV-byggare som körs helt i webbläsaren.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server . -c-1 -p 8080",
+    "test": "node --test"
+  }
+}

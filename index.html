@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meritpärmen: skapa ditt CV gratis och utan konto</title>
+<meta name="description" content="Skriv ditt CV på svenska, välj en mall och ladda ner en färdig PDF. Gratis, utan konto. Det du skriver stannar i din webbläsare.">
+<meta name="theme-color" content="#0e5c4a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/cv.css">
+<link rel="stylesheet" href="css/landing.css">
+<script type="module" src="js/landing.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#fff"/><g fill="#0e5c4a"><circle cx="16" cy="5.5" r="2.4"/><circle cx="16" cy="11.5" r="2.4"/><circle cx="16" cy="20.5" r="2.4"/><circle cx="16" cy="26.5" r="2.4"/></g></svg>Meritpärmen</a>
+  <nav aria-label="Huvudmeny">
+    <a href="#mallar">Mallar</a>
+    <a href="#innehall">Vad ska vara med?</a>
+    <a href="#fragor">Frågor</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Få ordning på ditt CV.</h1>
+      <p>Fyll i dina uppgifter, välj en mall och ladda ner en färdig PDF. Gratis och utan konto. Det du skriver stannar i din webbläsare.</p>
+      <div class="hero-cta">
+        <a class="btn btn--sun" href="skapa/" data-start>Skapa ditt CV</a>
+        <a class="btn btn--line" href="#mallar">Se mallarna</a>
+      </div>
+    </div>
+
+    <div class="binder" id="binder">
+      <div class="binder-page">
+        <div class="binder-sheet" id="hero-sheet" role="img" aria-label="Exempel på ett färdigt CV för en undersköterska"></div>
+        <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="register" role="group" aria-label="Bläddra bland tips för varje del av CV:t" id="register"></div>
+      </div>
+      <p class="note" id="note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="band" id="mallar">
+    <div class="wrap">
+      <h2>Fyra mallar, samma innehåll</h2>
+      <p class="lead">Byt när du vill. Texten följer med, och färg, typsnitt och storlek väljer du själv.</p>
+      <ul class="templates" id="templates"></ul>
+    </div>
+  </section>
+
+  <section class="wrap contents" id="innehall">
+    <h2>Vad ska vara med?</h2>
+    <div class="piles">
+      <div class="pile">
+        <h3>Sätt in i pärmen</h3>
+        <ul>
+          <li><b>Telefon och e-post</b> som du faktiskt svarar på.</li>
+          <li><b>Jobb och utbildningar med årtal</b>, det senaste först.</li>
+          <li><b>Vad du gjorde</b> på varje jobb, i några korta punkter.</li>
+          <li><b>Körkort, legitimation och certifikat</b> när annonsen frågar efter dem.</li>
+          <li><b>Praktik, LIA, extrajobb och ideella uppdrag</b>, särskilt om du är ny på arbetsmarknaden.</li>
+        </ul>
+      </div>
+      <div class="pile pile--out">
+        <h3>Lämna utanför</h3>
+        <ul>
+          <li><b>Personnummer.</b> Det behövs först när du blir anställd.</li>
+          <li><b>Civilstånd, barn och religion.</b> Det har inte med jobbet att göra.</li>
+          <li><b>Hela gatuadressen.</b> Orten räcker.</li>
+          <li><b>Löneanspråk.</b> Svara på det om annonsen frågar.</li>
+          <li><b>Foto är frivilligt.</b> Du kan lägga till ett, men inget krav finns.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap faq" id="fragor">
+    <h2>Frågor och svar</h2>
+    <div>
+      <details><summary>Kostar det något?</summary><p>Nej. Du kan skapa, ändra och ladda ner ditt CV utan att betala eller lämna din e-postadress.</p></details>
+      <details><summary>Var sparas mina uppgifter?</summary><p>I webbläsaren på den enhet du använder. Inget skickas till oss. Sitter du vid en lånad dator, till exempel på biblioteket, väljer du <b>Rensa allt</b> i menyn Arkiv när du är klar.</p></details>
+      <details><summary>Kan jag fortsätta på en annan dator?</summary><p>Ja. Välj <b>Spara som fil</b> i menyn Arkiv, flytta filen och öppna den i Meritpärmen på den andra datorn. Filen är också en bra säkerhetskopia om du rensar webbläsaren.</p></details>
+      <details><summary>Kan rekryteringssystem läsa PDF:en?</summary><p>Texten i PDF:en är riktig text som går att markera, söka i och kopiera. Ska du ladda upp ditt CV i ett system som fyller i fälten åt dig är en mall med en spalt säkrast: Rak, Klassisk eller Rubrik.</p></details>
+      <details><summary>Kan jag göra ett CV på engelska?</summary><p>Ja. Under Utseende byter du språk på rubriker, månader och språknivåer. Din egen text översätter du själv.</p></details>
+    </div>
+  </section>
+
+  <section class="last">
+    <div class="wrap">
+      <h2>Börja med namnet. Resten tar vi flik för flik.</h2>
+      <a class="btn btn--sun" href="skapa/" data-start>Skapa ditt CV</a>
+    </div>
+  </section>
+</main>
+<footer class="foot wrap"><p>Meritpärmen använder inga kakor och ingen spårning.</p></footer>
+</body>
+</html>

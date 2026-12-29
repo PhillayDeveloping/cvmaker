@@ -1,0 +1,78 @@
+/* Själva CV:t. Allt mäts i mm och pt så att skärm, utskrift och PDF blir likadana.
+   PDF-exporten (js/pdf.js) läser av text, bakgrunder, linjer och bilder. Undvik därför
+   text-transform, letter-spacing, opacity, skuggor och pseudo-element i den här filen. */
+
+.cv-measure { position: absolute; left: -10000px; top: 0; width: 210mm; visibility: hidden; }
+
+.sheet { position: relative; overflow: hidden; background: #fff; }
+.sheet > .cv { transform-origin: 0 0; }
+
+.cv, .cv * { box-sizing: border-box; margin: 0; }
+.cv {
+  width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column;
+  background-color: #fff; color: rgb(29, 36, 41); font: 400 var(--cv-fs)/1.45 var(--cv-font);
+  font-variant-ligatures: none; font-synthesis: none; text-align: left; overflow-wrap: anywhere; hyphens: manual;
+}
+.cv-body { flex: 1; min-height: 0; display: flex; }
+.cv-col { flex: 1; min-width: 0; }
+
+.cv-name { font-weight: 700; font-size: 2.9em; line-height: 1.1; }
+.cv-role { font-size: 1.35em; line-height: 1.3; margin-top: 1mm; }
+.cv-contact { display: flex; flex-wrap: wrap; gap: .6mm 5mm; margin-top: 3.5mm; }
+.cv-link { color: inherit; text-decoration: none; }
+.cv-photo { display: block; object-fit: cover; border-radius: 50%; width: 32mm; height: 32mm; flex: none; }
+.cv-h { font-weight: 700; font-size: 1.25em; line-height: 1.3; color: var(--cv-accent); margin-top: 7mm; margin-bottom: 1.8mm; }
+.cv-title { font-weight: 700; }
+.cv-org, .cv-when { color: rgb(77, 87, 94); }
+.cv-entry { margin-top: 3.2mm; }
+.cv-h + .cv-entry { margin-top: 0; }
+.cv-tight { margin-top: 1mm; }
+.cv-p + .cv-p { margin-top: 1.2mm; }
+.cv-in, .cv-in + .cv-in { margin-top: .7mm; }
+.cv-li { display: flex; }
+.cv-li + .cv-li { margin-top: .7mm; }
+.cv-dot { flex: none; width: 4mm; color: var(--cv-accent); }
+.cv-t { min-width: 0; flex: 1; }
+.cv-pair + .cv-pair { margin-top: 1.8mm; }
+.cv-col > :first-child { margin-top: 0; }
+.cv-ghost { color: rgb(140, 150, 156); }
+
+/* Rak */
+.cv--rak { --when: 38mm; }
+.cv--rak .cv-head { padding: 18mm 18mm 0 20mm; display: flex; justify-content: space-between; gap: 8mm; }
+.cv--rak .cv-role { color: var(--cv-accent); }
+.cv--rak .cv-col { padding: 9mm 18mm 16mm 20mm; }
+.cv--rak.cv--next .cv-col { padding-top: 18mm; }
+.cv--rak .cv-entry { display: grid; grid-template-columns: var(--when) 1fr; }
+.cv--rak .cv-in { margin-left: var(--when); }
+
+/* Spalt */
+.cv--spalt .cv-side { flex: none; width: 71mm; padding: 18mm 7mm 16mm 18mm; background-color: var(--cv-tint); }
+.cv--spalt .cv-main { padding: 18mm 16mm 16mm 10mm; }
+.cv--spalt .cv-main > .cv-head + * { margin-top: 8mm; }
+.cv--spalt .cv-role { color: var(--cv-accent); }
+.cv--spalt .cv-side .cv-photo { width: 36mm; height: 36mm; }
+.cv--spalt .cv-side .cv-photo + .cv-h { margin-top: 8mm; }
+
+/* Klassisk */
+.cv--klassisk .cv-head { padding: 18mm 22mm 0; text-align: center; }
+.cv--klassisk .cv-head { display: flex; flex-direction: column-reverse; align-items: center; gap: 4mm; }
+.cv--klassisk .cv-contact { justify-content: center; }
+.cv--klassisk .cv-col { padding: 9mm 22mm 16mm; }
+.cv--klassisk.cv--next .cv-col { padding-top: 18mm; }
+.cv--klassisk .cv-h { border-bottom: .3mm solid var(--cv-line); padding-bottom: 1mm; margin-bottom: 2.6mm; }
+
+/* Rubrik */
+.cv--rubrik .cv-head {
+  padding: 16mm 18mm 13mm 20mm; background-color: var(--cv-accent); color: rgb(255, 255, 255);
+  display: flex; justify-content: space-between; align-items: center; gap: 8mm;
+}
+.cv--rubrik .cv-name { font-size: 3.5em; }
+.cv--rubrik .cv-col { padding: 11mm 18mm 16mm 20mm; }
+.cv--rubrik.cv--next .cv-col { padding-top: 18mm; }
+.cv--rubrik .cv-head .cv-ghost { color: rgb(255, 255, 255); }
+
+/* Titel till vänster, årtal till höger. Årtalet ligger först i texten så att ordningen blir rätt när man kopierar. */
+:is(.cv--spalt, .cv--klassisk, .cv--rubrik) .cv-entry { display: grid; grid-template-columns: 1fr auto; column-gap: 6mm; }
+:is(.cv--spalt, .cv--klassisk, .cv--rubrik) .cv-when { grid-area: 1 / 2; }
+:is(.cv--spalt, .cv--klassisk, .cv--rubrik) .cv-what { grid-area: 1 / 1; }
