@@ -1,5 +1,5 @@
-// Bygger A4-sidor av ett CV. Samma sidor används i förhandsvisningen, på startsidan, vid utskrift och i PDF:en.
-import { FONTS, LABELS, SIZES, TEMPLATES, displayUrl, formatPeriod, hasText, initials, isEmpty, lookOf, parseText, safeUrl } from './model.js';
+// Bygger A4-sidor av ett CV eller ett personligt brev. Samma sidor används i förhandsvisningen, på startsidan, vid utskrift och i PDF:en.
+import { FONTS, LABELS, SIZES, TEMPLATES, displayUrl, formatPeriod, hasText, initials, isEmpty, isLetter, lookOf, parseText, safeUrl } from './model.js';
 
 export const PAGE_W = 793.7008; // 210 mm i CSS-pixlar
 export const PAGE_H = 1122.5197; // 297 mm
@@ -92,6 +92,28 @@ const builders = {
   other: (cv) => textBlocks(cv.other.text),
 };
 
+const today = () => new Date().toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Brevets text: mottagare och datum, rubrik, stycken och namnet under hälsningen. */
+function letterBlocks(doc) {
+  const [company, person, city, name] = [doc.company, doc.person, doc.contact.city, doc.contact.name].map((s) => s.trim());
+  const to = el('cv-to', [
+    el('cv-what', [company || person ? el('cv-title', company || person) : null, company && person ? el('cv-org', person) : null]),
+    el('cv-when', [city, today()].filter(Boolean).join(', ')),
+  ]);
+  to.dataset.section = 'to';
+  const subject = doc.subject.trim() ? el('cv-subject', doc.subject.trim()) : null;
+  const text = textBlocks(doc.text);
+  if (text.length && name) {
+    text.at(-1).dataset.keep = '1';
+    text.push(el('cv-sign', name));
+  }
+  const blocks = [subject, ...text].filter(Boolean);
+  if (subject) subject.dataset.keep = '1';
+  for (const b of blocks) b.dataset.section = 'text';
+  return [to, ...blocks];
+}
+
 function build(cv) {
   const { template, lang } = cv.design;
   const L = LABELS[lang];
@@ -139,12 +161,13 @@ function build(cv) {
     }));
   }
 
-  for (const key of cv.order) {
+  if (isLetter(cv)) main.push(...letterBlocks(cv));
+  else for (const key of cv.order) {
     const inSide = split && SIDE_SECTIONS.includes(key);
     const title = key === 'other' ? cv.other.title.trim() || L.other : L[key];
     section(inSide ? side : main, key, title, builders[key](cv, L, lang, inSide));
   }
-  if (isEmpty(cv)) main.push(el('cv-p cv-ghost', el('cv-t', 'Ditt CV växer fram här.')));
+  if (isEmpty(cv)) main.push(el('cv-p cv-ghost', el('cv-t', isLetter(cv) ? 'Ditt brev växer fram här.' : 'Ditt CV växer fram här.')));
   if (marks) for (const b of main) if (b.classList.contains('cv-entry')) b.prepend(el('cv-mark'));
   return { header, main, side };
 }
@@ -155,7 +178,7 @@ function newPage(cv) {
   const { template, size } = cv.design;
   const { accent, font } = lookOf(cv.design);
   const { side: split, frame } = TEMPLATES[template];
-  const page = el(`cv cv--${template}${split ? ` cv--split cv--${split}` : ''}`);
+  const page = el(`cv cv--${template}${split ? ` cv--split cv--${split}` : ''}${isLetter(cv) ? ' cv--brev' : ''}`);
   const f = FONTS[font];
   page.style.setProperty('--cv-accent', accent);
   page.style.setProperty('--cv-tint', tint(accent, 0.09));

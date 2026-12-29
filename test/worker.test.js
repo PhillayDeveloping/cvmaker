@@ -5,6 +5,7 @@ import { emptyCv, isEmpty, normalize } from '../js/model.js';
 
 const CV = '11111111-2222-4333-8444-555555555555';
 const OTHER = '99999999-2222-4333-8444-555555555555';
+const LETTER = '77777777-2222-4333-8444-555555555555';
 const T = 1_800_000_000;
 const conf = settings({ CV_DAYS: '7' });
 const env = { STRIPE_SECRET_KEY: 'sk_test_x', ASSETS: { fetch: async () => new Response('export const x = 1;') } };
@@ -38,7 +39,7 @@ async function post(path, body, replies = {}, e = env) {
 
 test('ett köp gäller bara sitt CV och bara så länge det är tänkt', () => {
   assert.equal(judge(single(), CV, conf, T + 1).ok, true);
-  assert.equal(judge(single(), OTHER, conf, T + 1).reason, 'other-cv');
+  assert.equal(judge(single(), OTHER, conf, T + 1).reason, 'other-doc');
   assert.equal(judge(single(), CV, conf, T + 8 * 86400).reason, 'ended');
   assert.equal(judge(single({ payment_status: 'unpaid' }), CV, conf, T).reason, 'unpaid');
   assert.equal(judge(single({ status: 'open', payment_status: 'unpaid' }), CV, conf, T).ok, false);
@@ -73,29 +74,57 @@ test('nyckeln följer bara med när köpet gäller', async () => {
   const fresh = single();
   fresh.payment_intent.latest_charge.created = now;
   const replies = { 'GET checkout/sessions/cs_test_1234567890': fresh, 'POST payment_intents/pi_1': {} };
-  const good = await post('/api/access', { session: fresh.id, cv: CV, download: true }, replies);
+  const good = await post('/api/access', { session: fresh.id, doc: CV, download: true }, replies);
   assert.ok(await checkGrant(env, good.body.grant));
   assert.match(good.calls[1][1], /metadata%5Bhamtad%5D/);
-  assert.equal((await post('/api/access', { session: fresh.id, cv: CV }, replies)).body.grant, undefined);
-  assert.equal((await post('/api/access', { session: fresh.id, cv: OTHER, download: true }, replies)).body.grant, undefined);
-  const forged = await post('/api/access', { session: '../customers', cv: CV }, replies);
+  assert.equal((await post('/api/access', { session: fresh.id, doc: CV }, replies)).body.grant, undefined);
+  assert.equal((await post('/api/access', { session: fresh.id, doc: OTHER, download: true }, replies)).body.grant, undefined);
+  const forged = await post('/api/access', { session: '../customers', doc: CV }, replies);
   assert.deepEqual([forged.status, forged.calls.length], [400, 0]);
 });
 
 test('kassan tar priset från servern och kräver samtycke', async () => {
   const replies = { 'POST checkout/sessions': { id: 'cs_test_1234567890', url: 'https://checkout.stripe.com/x' } };
-  const buy = { plan: 'cv', cv: CV, from: 'skapa', consent: true, price: 1 };
+  const buy = { plan: 'cv', cv: CV, doc: CV, from: 'skapa', consent: true, price: 1 };
   const out = await post('/api/checkout', buy, replies, { ...env, PRICE_CV: '49' });
   const sent = new URLSearchParams(out.calls[0][1]);
   assert.equal(sent.get('line_items[0][price_data][unit_amount]'), '4900');
   assert.equal(sent.get('payment_intent_data[metadata][cv]'), CV);
-  assert.equal(sent.get('success_url'), 'https://cv.example/skapa/?kop={CHECKOUT_SESSION_ID}#klar');
+  assert.equal(sent.get('success_url'), `https://cv.example/skapa/?id=${CV}&kop={CHECKOUT_SESSION_ID}#klar`);
   assert.equal((await post('/api/checkout', { ...buy, consent: false }, replies)).body.reason, 'consent');
   assert.equal((await post('/api/checkout', { ...buy, cv: 'x' }, replies)).status, 400);
   const live = { ...env, STRIPE_SECRET_KEY: 'sk_live_x' };
   assert.equal((await post('/api/checkout', buy, replies, live)).status, 503);
   const seller = { SELLER_NAME: 'a', SELLER_ORGNR: 'b', SELLER_ADDRESS: 'c', SELLER_EMAIL: 'd' };
   assert.equal((await post('/api/checkout', buy, replies, { ...live, ...seller })).status, 200);
+});
+
+test('ett paket gäller sitt CV och sitt brev, men inga andra', async () => {
+  const bundle = single({ metadata: { app: 'meritparmen', plan: 'paket', cv: CV, brev: LETTER, code: 'ABCDEFGHJKLM' } });
+  assert.equal(judge(bundle, CV, conf, T).ok, true);
+  assert.equal(judge(bundle, LETTER, conf, T).ok, true);
+  assert.equal(judge(bundle, OTHER, conf, T).reason, 'other-doc');
+  assert.equal(judge(single(), LETTER, conf, T).reason, 'other-doc');
+  // Utan id får ett köp utan brev inte matcha ”inget brev”.
+  assert.equal(judge(single(), undefined, conf, T).ok, false);
+  const { cv, brev } = judge(bundle, OTHER, conf, T);
+  assert.deepEqual([cv, brev], [CV, LETTER]);
+});
+
+test('kassan för brev och paket', async () => {
+  const replies = { 'POST checkout/sessions': { id: 'cs_test_1234567890', url: 'https://checkout.stripe.com/x' } };
+  const buy = (body) => post('/api/checkout', { from: 'brev', doc: LETTER, consent: true, ...body }, replies);
+  const sent = async (body) => new URLSearchParams((await buy(body)).calls[0][1]);
+  const letter = await sent({ plan: 'brev', brev: LETTER, cv: CV });
+  assert.equal(letter.get('line_items[0][price_data][unit_amount]'), '2900');
+  assert.equal(letter.get('metadata[cv]'), null); // Bara det som är köpt hamnar på köpet
+  assert.equal(letter.get('cancel_url'), `https://cv.example/brev/?id=${LETTER}#klar`);
+  const both = await sent({ plan: 'paket', brev: LETTER, cv: CV });
+  assert.equal(both.get('line_items[0][price_data][unit_amount]'), '6900');
+  assert.deepEqual([both.get('metadata[cv]'), both.get('metadata[brev]')], [CV, LETTER]);
+  assert.equal((await buy({ plan: 'paket', cv: CV })).status, 400);
+  assert.equal((await buy({ plan: 'paket', cv: CV, brev: LETTER, consent: false })).body.reason, 'consent');
+  assert.equal((await buy({ plan: 'constructor' })).status, 400);
 });
 
 test('ånger: pengarna tillbaka, men inte efter nedladdning eller för sent', async () => {

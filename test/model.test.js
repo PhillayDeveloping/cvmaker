@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  containsPersonnummer, emptyCv, fileName, formatPeriod, isEmpty, isNewestFirst, looksLikeCv, newestFirst, normalize, parseText, review, safeUrl, SECTIONS,
+  containsPersonnummer, emptyCv, fileName, formatPeriod, isEmpty, isNewestFirst, looksLikeDoc, newestFirst, normalize, parseText, review, safeUrl, SECTIONS,
   ACCENTS, FONTS, GROUPS, TEMPLATES, clean, initials, lookOf,
 } from '../js/model.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -58,8 +58,8 @@ test('normalize klarar skräp och släpper inte igenom farliga värden', () => {
 test('ett CV överlever att sparas och öppnas', () => {
   const cv = exampleCv();
   assert.deepEqual(normalize(JSON.parse(JSON.stringify(cv))), cv);
-  assert.ok(looksLikeCv(cv));
-  assert.ok(!looksLikeCv({ hej: 1 }));
+  assert.ok(looksLikeDoc(cv));
+  assert.ok(!looksLikeDoc({ hej: 1 }));
   assert.ok(isEmpty(emptyCv()));
   assert.ok(!isEmpty(cv));
 });

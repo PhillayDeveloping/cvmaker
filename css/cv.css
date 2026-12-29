@@ -190,3 +190,21 @@
 .cv--affisch .cv-role { font-size: 1.8em; margin-top: 3mm; }
 .cv--affisch .cv-col { padding-left: 16mm; padding-right: 16mm; }
 .cv--affisch .cv-h { font-size: 1.6em; line-height: 1.2; }
+
+/* ---------- Personligt brev ----------
+   Brevet lånar mallens sidhuvud och spalter. Luftigare text, och en egen rubrik i stället för avsnitt. */
+.cv--brev .cv-main { line-height: 1.55; }
+.cv--brev .cv-main > :not(.cv-head) { font-size: 1.1em; }
+.cv--brev .cv-to { display: flex; justify-content: space-between; column-gap: 8mm; margin-top: 0; }
+.cv--brev .cv-to .cv-what { flex: 1; min-width: 0; }
+.cv--brev .cv-to .cv-when { flex: none; }
+.cv--brev .cv-main > .cv-subject { margin-top: 9mm; margin-bottom: 4mm; font-weight: 700; font-size: 1.45em; line-height: 1.25; color: var(--cv-accent); }
+.cv--brev .cv-main > .cv-p + .cv-p { margin-top: 3.4mm; }
+.cv--brev .cv-main > .cv-p + .cv-li, .cv--brev .cv-main > .cv-li + .cv-p { margin-top: 2mm; }
+.cv--brev .cv-sign { margin-top: 1mm; font-weight: 700; }
+.cv--brev .cv-main > .cv-p:first-child { margin-top: 0; }
+.cv--brev:is(.cv--ledare, .cv--luft) .cv-main > .cv-subject { font-weight: 400; font-size: 1.7em; }
+.cv--brev.cv--etikett .cv-main > .cv-subject { width: fit-content; padding: 1mm 3.4mm; background-color: var(--cv-accent); color: rgb(255, 255, 255); font-size: 1.2em; }
+.cv--brev.cv--pastell .cv-main > .cv-subject { width: fit-content; margin-left: -4mm; padding: 1.4mm 4mm; border-radius: 4mm; background-color: var(--cv-tint); font-size: 1.25em; }
+.cv--brev.cv--affisch .cv-main > .cv-subject { font-size: 1.8em; }
+.cv--brev:is(.cv--klassisk, .cv--akademisk) .cv-main > .cv-subject { padding-bottom: 1.4mm; border-bottom: .3mm solid var(--cv-line); }

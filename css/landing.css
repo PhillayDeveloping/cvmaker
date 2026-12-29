@@ -65,6 +65,13 @@
 .templates a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .templates a > span { color: var(--ink-2); }
 
+.letter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; align-items: center; padding-top: 5rem; }
+.letter .btn { margin-top: 1.6rem; }
+.pair { position: relative; aspect-ratio: 1.12; }
+.pair > div { position: absolute; width: 58%; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 1px 2px rgb(23 35 31 / .2), 0 10px 28px rgb(23 35 31 / .13); }
+.pair-cv { left: 0; top: 0; }
+.pair-letter { right: 0; bottom: 0; }
+
 .contents { padding-block: 5rem; }
 .piles { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.6rem; margin-top: 2.25rem; align-items: start; }
 .pile { position: relative; background: var(--paper); padding: 2.2rem 2.2rem 2.2rem 4.4rem; }
@@ -89,10 +96,10 @@
 .last h2 { max-width: 17em; font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
 .foot { padding-block: 1.75rem; color: var(--ink-2); }
 
-.prices { display: grid; grid-template-columns: repeat(2, minmax(0, 24rem)); gap: 1.6rem; margin-top: 2.25rem; }
-.prices li { padding: 1.8rem 2rem; border-radius: 10px; background: var(--desk); }
+.prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; margin-top: 2.25rem; }
+.prices li { padding: 1.6rem 1.5rem; border-radius: 10px; background: var(--desk); }
 .prices h3 { font-size: 1.35rem; }
-.price { margin-block: .5rem .7rem; font: 700 clamp(1.9rem, 3.4vw, 2.6rem)/1.05 var(--display); letter-spacing: -.02em; }
+.price { margin-block: .5rem .7rem; font: 700 clamp(1.7rem, 2.4vw, 2.1rem)/1.05 var(--display); letter-spacing: -.02em; }
 .price-foot { margin-top: 1.4rem; }
 .price-foot a, .foot a { color: inherit; text-underline-offset: .2em; }
 
@@ -105,11 +112,15 @@
   .register button[aria-pressed="true"] { min-width: 6.9rem; }
   .note { width: 100%; }
   .templates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .piles, .faq, .prices { grid-template-columns: minmax(0, 1fr); }
+  .piles, .faq, .letter { grid-template-columns: minmax(0, 1fr); }
+  .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .letter { padding-top: 3.5rem; }
   .band, .contents { padding-block: 3.5rem; }
 }
 @media (max-width: 640px) {
-  .top nav { display: none; }
+  /* Bara den egna pärmen får plats. Resten når man genom att bläddra. */
+  .top nav a:not(#to-binder) { display: none; }
+  .prices { grid-template-columns: minmax(0, 1fr); }
   .templates { gap: 1.75rem 1rem; }
   .templates .thumb { padding: .7rem; }
   .hero .btn { flex: 1 1 auto; }

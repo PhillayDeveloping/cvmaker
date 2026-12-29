@@ -21,6 +21,9 @@ function change(f) {
 }
 const page = (query) => new URL(`../testkop/index.html?testkop&${query}`, import.meta.url).href;
 
+// Servern kör på roten, men testsajten kan ligga i en undermapp. /brev/?id=1#klar blir ../brev/index.html?id=1#klar.
+const local = (address) => { const { pathname, search, hash } = new URL(address); return `..${pathname}index.html${search}${hash}`; };
+
 /** a[b]=1 blir { a: { b: '1' } }. */
 function parse(params) {
   const out = {};
@@ -38,7 +41,7 @@ function answer(db, call, data) {
     const item = data.line_items[0].price_data;
     const s = {
       id: id('cs_test'), mode: data.mode, status: 'open', payment_status: 'unpaid', created: now(), metadata: data.metadata,
-      amount_total: Number(item.unit_amount), name: item.product_data.name, from: data.success_url.includes('/redigera/') ? 'redigera' : 'skapa',
+      amount_total: Number(item.unit_amount), name: item.product_data.name, back: local(data.cancel_url),
     };
     s.url = page(`kassa=${s.id}`);
     db.sessions[s.id] = s;
@@ -58,7 +61,7 @@ function answer(db, call, data) {
   }
   if (call === 'POST refunds') return (db.payments[data.payment_intent].latest_charge.refunded = true) && {};
   if (call === 'GET billing_portal/configurations') return { data: [{ id: 'bpc_test', metadata: { app: 'meritparmen' } }] };
-  if (call === 'POST billing_portal/sessions') return { url: page(`abonnemang=${data.customer}&fran=${data.return_url.includes('/redigera/') ? 'redigera' : 'skapa'}`) };
+  if (call === 'POST billing_portal/sessions') return { url: page(`abonnemang=${data.customer}&tillbaka=${encodeURIComponent(local(data.return_url))}`) };
   return null;
 }
 

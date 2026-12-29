@@ -55,6 +55,7 @@ dialog p { margin-top: .7rem; }
 .shop a, .as-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .as-link { padding: 0; border: 0; background: none; }
 .shop :focus-visible { outline-color: var(--ink); }
+.shop a.btn { text-decoration: none; }
 .shop .btn--line:hover { background: rgb(23 35 31 / .08); }
 .plans { display: grid; gap: .6rem; margin-top: 1.2rem; }
 .plan { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .2rem .9rem; padding: .9rem 1.1rem; border-radius: 8px; background: var(--desk); cursor: pointer; }
@@ -82,3 +83,6 @@ dialog p { margin-top: .7rem; }
   .plan strong { grid-column: 2; text-align: left; }
   .shop .dialog-row .btn { flex: 1 1 auto; }
 }
+.partner { margin-top: .9rem; }
+.partner label { display: block; margin-bottom: .35rem; font-weight: 700; }
+.shop .partner select { width: 100%; min-height: 2.75rem; padding: .5rem .8rem; border: 1.5px solid #82918c; border-radius: 6px; background: #fff; }

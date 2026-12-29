@@ -26,7 +26,7 @@ export function yearsOf(entries, today = new Date()) {
 }
 
 /** Det som profilen bygger på, uttolkat ur CV:t. */
-function facts(cv, today) {
+export function facts(cv, today) {
   const target = cv.contact.title.trim();
   const jobs = cv.work.filter((e) => e.title.trim()).map((e) => ({ ...e, ...splitTitle(e.title) }));
   const employed = jobs.filter((j) => j.kind !== 'praktik');
@@ -47,7 +47,7 @@ function facts(cv, today) {
 
 const yearText = (n) => `${NUMBERS[n] ?? n} års erfarenhet`;
 
-function background(f, me) {
+export function background(f, me) {
   if (f.near.length) {
     const amount = f.years ? yearText(f.years) : 'erfarenhet';
     return me ? `Jag har ${amount}${f.where || ` som ${lower(f.title)}`}.` : `${upper(f.title)} med ${amount}${f.where || ' i yrket'}.`;
