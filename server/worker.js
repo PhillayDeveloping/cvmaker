@@ -28,7 +28,7 @@ export function settings(env) {
     test: !/^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY ?? ''),
     cv: Number(env.PRICE_CV) || 49,
     brev: Number(env.PRICE_BREV) || 29,
-    paket: Number(env.PRICE_PAKET) || 69,
+    paket: Number(env.PRICE_PAKET) || 59,
     sub: Number(env.PRICE_SUB) || 99,
     days: Number(env.CV_DAYS) || 7,
     seller: { name: env.SELLER_NAME ?? '', orgnr: env.SELLER_ORGNR ?? '', address: env.SELLER_ADDRESS ?? '', email: env.SELLER_EMAIL ?? '' },

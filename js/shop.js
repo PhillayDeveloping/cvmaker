@@ -219,7 +219,7 @@ export async function openShop({ get, save, reason }) {
     h('fieldset', { class: 'plans' }, h('legend', { class: 'sr' }, 'Välj hur du vill betala'),
       plans.map((id) => h('label', { class: 'plan' },
         h('input', { type: 'radio', name: 'plan', value: id, checked: id === plan, onchange: () => { plan = id; draw(); } }),
-        h('span', {}, h('b', {}, id === type ? (isLetter(doc) ? 'Det här brevet' : 'Det här CV:t') : PLANS[id].name), h('small', {}, PLANS[id].info)), h('strong', {}, PLANS[id].price)))),
+        h('span', {}, h('b', {}, id === type ? (isLetter(doc) ? 'Det här brevet' : 'Det här CV:t') : PLANS[id].name), PLANS[id].save && h('span', { class: 'save' }, PLANS[id].save), h('small', {}, PLANS[id].add?.[type] ?? PLANS[id].info)), h('strong', {}, PLANS[id].price)))),
     partnerRow, consentRow, subNote, problem,
     h('div', { class: 'dialog-row' }, btn('Avbryt', () => dialog.close()), buy),
     h('p', { class: 'fine' }, `Priserna är inklusive moms. Du betalar hos Stripe. ${isLetter(doc) ? 'Ditt brev' : 'Ditt CV'} skickas varken dit eller till oss. Köpet följer våra `, terms('köpvillkor'), '. ',

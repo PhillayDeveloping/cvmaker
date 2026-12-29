@@ -14,7 +14,7 @@
   "vars": {
     "PRICE_CV": "49",
     "PRICE_BREV": "29",
-    "PRICE_PAKET": "69",
+    "PRICE_PAKET": "59",
     "PRICE_SUB": "99",
     "CV_DAYS": "7",
     // Visas i köpvillkoren. Måste vara ifyllda innan riktiga betalningar går att ta emot.

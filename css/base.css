@@ -55,3 +55,6 @@ button { cursor: pointer; }
 
 /* Sajten kan köras gratis eller med betalning, se js/mode.js. */
 :root:not(.paid) .if-paid, .paid .if-free { display: none !important; }
+
+/* Vad paketet sparar, i prislistan och kassan */
+.save { display: inline-block; margin-block: .3rem .35rem; padding: .15rem .6rem; border-radius: 99px; background: var(--binder); color: #fff; font-weight: 700; font-size: 1rem; }

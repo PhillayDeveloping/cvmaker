@@ -120,7 +120,7 @@ test('kassan för brev och paket', async () => {
   assert.equal(letter.get('metadata[cv]'), null); // Bara det som är köpt hamnar på köpet
   assert.equal(letter.get('cancel_url'), `https://cv.example/brev/?id=${LETTER}#klar`);
   const both = await sent({ plan: 'paket', brev: LETTER, cv: CV });
-  assert.equal(both.get('line_items[0][price_data][unit_amount]'), '6900');
+  assert.equal(both.get('line_items[0][price_data][unit_amount]'), '5900');
   assert.deepEqual([both.get('metadata[cv]'), both.get('metadata[brev]')], [CV, LETTER]);
   assert.equal((await buy({ plan: 'paket', cv: CV })).status, 400);
   assert.equal((await buy({ plan: 'paket', cv: CV, brev: LETTER, consent: false })).body.reason, 'consent');

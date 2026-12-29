@@ -41,6 +41,10 @@ TIPS.forEach(([key, label], i) => {
 if (isPaidMode) {
   for (const n of document.querySelectorAll('[data-price]')) n.textContent = PLANS[n.dataset.price].price;
   for (const n of document.querySelectorAll('[data-price-info]')) n.textContent = PLANS[n.dataset.priceInfo].info;
+  for (const n of document.querySelectorAll('[data-price-save]')) {
+    n.textContent = PLANS[n.dataset.priceSave].save;
+    n.hidden = !n.textContent;
+  }
 }
 
 try {
