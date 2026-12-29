@@ -3,6 +3,8 @@ node_modules
 server/*
 !server/pdf.js
 test
+testkop
+js/testkop.js
 tools
 *.md
 package.json

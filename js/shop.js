@@ -3,7 +3,7 @@
 import { h } from './app.js';
 import { PLANS, conf, isPaidMode } from './prices.js';
 
-const KEY = 'meritparmen.kop';
+const KEY = conf.demo ? 'meritparmen.testkop.kop' : 'meritparmen.kop';
 const from = location.pathname.includes('/redigera') ? 'redigera' : 'skapa';
 
 /* ---------- Det som sparas i webbläsaren ---------- */
@@ -43,7 +43,8 @@ export async function call(path, body) {
   let res;
   let out;
   try {
-    res = await fetch(new URL(`../api/${path}`, import.meta.url), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const init = { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+    res = conf.demo ? await (await import('./testkop.js')).serve(path, init) : await fetch(new URL(`../api/${path}`, import.meta.url), init);
     out = await res.json();
   } catch {
     throw new ShopError('Vi når inte servern. Kontrollera din uppkoppling och försök igen.');
@@ -105,7 +106,7 @@ function openDialog(...content) {
 }
 const title = (text) => h('h2', { id: 'shop-title' }, text);
 const btn = (text, onclick, cls = 'btn btn--line') => h('button', { type: 'button', class: cls, onclick }, text);
-const terms = (text, hash = '') => h('a', { href: `../villkor/index.html${hash}`, target: '_blank' }, text);
+const terms = (text, hash = '') => h('a', { href: `../villkor/index.html${conf.demo ? '?testkop' : ''}${hash}`, target: '_blank' }, text);
 const date = (s) => new Date(s * 1000).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Kör en knapps arbete och visar felet i dialogen. */
@@ -158,7 +159,8 @@ export function openShop({ get, save, reason }) {
     h('div', { class: 'dialog-row' }, btn('Avbryt', () => dialog.close()), buy),
     h('p', { class: 'fine' }, 'Priserna är inklusive moms. Du betalar hos Stripe. Ditt CV skickas varken dit eller till oss. Köpet följer våra ', terms('köpvillkor'), '. ',
       h('button', { type: 'button', class: 'as-link', onclick: () => { dialog.close(); openPurchase({ get, save }); } }, 'Har du redan köpt?')),
-    conf.test && h('p', { class: 'fine test' }, 'Testläge: inga riktiga pengar dras. Betala med kortnummer 4242 4242 4242 4242, valfritt framtida datum och valfri kod.'));
+    conf.demo && h('p', { class: 'fine test' }, 'Testläge: nästa sida är en låtsaskassa. Inga pengar dras.'),
+    conf.test && !conf.demo && h('p', { class: 'fine test' }, 'Testläge: inga riktiga pengar dras. Betala med kortnummer 4242 4242 4242 4242, valfritt framtida datum och valfri kod.'));
   draw();
 }
 

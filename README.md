@@ -41,7 +41,9 @@ Det finns inget byggsteg. Lägg upp mappen som den är på valfri statisk webbpl
 
 Betalningen sköts av [Stripe](https://stripe.com) och servern är en [Cloudflare Worker](https://developers.cloudflare.com/workers/) som också visar sajten. Det finns ingen databas: Stripe vet vem som har betalat.
 
-**Prova på din dator.** Skapa ett Stripe-konto, kopiera den hemliga testnyckeln (`sk_test_…`) och lägg den i filen `.dev.vars` (den hamnar inte i git):
+**Prova utan konton.** Sajten på GitHub Pages står i testläge: den visar priser, vattenstämpel och en låtsaskassa, och en gul rad överst säger att inga pengar dras. `?testkop=av` efter adressen ger gratisversionen i den fliken. Sätt `TEST_MODE` till `false` i `js/mode.js` för att stänga av testläget för alla.
+
+**Prova med Stripe på din dator.** Skapa ett Stripe-konto, kopiera den hemliga testnyckeln (`sk_test_…`) och lägg den i filen `.dev.vars` (den hamnar inte i git):
 
 ```sh
 echo 'STRIPE_SECRET_KEY="sk_test_…"' > .dev.vars

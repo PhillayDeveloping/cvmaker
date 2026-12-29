@@ -16,3 +16,4 @@ a { color: inherit; font-weight: 700; text-underline-offset: .2em; }
 .undo .code { text-transform: uppercase; }
 .undo .btn { display: flex; margin-top: 1.3rem; }
 .problem { color: var(--alert); font-weight: 700; }
+.pay-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }

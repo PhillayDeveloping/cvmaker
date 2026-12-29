@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Låtsaskassa | Meritpärmen</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/villkor.css">
+<script src="../js/mode.js"></script>
+<script type="module">
+import { cancelSub, getOrder, getSub, pay } from '../js/testkop.js';
+
+const main = document.querySelector('main');
+const params = new URLSearchParams(location.search);
+const add = (tag, text, props = {}) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(text);
+  main.append(node);
+  return node;
+};
+const go = (from, query = '') => { location.href = `../${from}/index.html${query}${from === 'skapa' ? '#klar' : ''}`; };
+const button = (text, onclick, cls = 'btn btn--main') => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, onclick });
+  b.append(text);
+  row.append(b);
+};
+const row = Object.assign(document.createElement('div'), { className: 'pay-row' });
+
+const order = getOrder(params.get('kassa'));
+const sub = getSub(params.get('abonnemang'));
+if (order) {
+  const monthly = order.mode === 'subscription';
+  add('h1', 'Låtsaskassa');
+  add('p', 'På den riktiga sajten öppnas Stripes betalsida här. Där betalar man med kort, eller med Swish för ett enstaka CV.');
+  add('h2', `${(order.amount_total / 100).toLocaleString('sv-SE')} kr${monthly ? ' i månaden' : ''}`);
+  add('p', order.name);
+  button('Avbryt', () => go(order.from), 'btn btn--line');
+  button('Låtsas betala', () => { pay(order.id); go(order.from, `?kop=${order.id}`); });
+} else if (sub) {
+  const from = params.get('fran') === 'redigera' ? 'redigera' : 'skapa';
+  add('h1', 'Låtsasabonnemang');
+  add('p', 'På den riktiga sajten öppnas Stripes sida här. Där byter man kort, ser sina kvitton och säger upp.');
+  add('h2', sub.cancel_at_period_end ? 'Abonnemanget är uppsagt' : 'Obegränsat antal CV:n');
+  add('p', sub.cancel_at_period_end ? 'Det gäller månaden ut och förnyas sedan inte.' : 'Det förnyas varje månad.');
+  button('Tillbaka', () => go(from), 'btn btn--line');
+  if (!sub.cancel_at_period_end) button('Säg upp', () => { cancelSub(sub.id); location.reload(); });
+} else {
+  add('h1', 'Här finns inget att betala');
+  button('Till startsidan', () => { location.href = '../index.html'; });
+}
+main.append(row);
+</script>
+</head>
+<body>
+<main></main>
+</body>
+</html>
