@@ -1,0 +1,2 @@
+@pdf-lib/fontkit 1.1.1, https://github.com/Hopding/fontkit
+Av Andrew Dillon och Devon Govett. Licensierad under MIT enligt paketets package.json.
