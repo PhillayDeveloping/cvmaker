@@ -10,7 +10,6 @@ import {
 import { VARIANTS, hasLine, lower, profiles, refreshProfile, toggle, toggleLine } from './write.js';
 import { $, h, loadCv, setupActions, storeCv, toast } from './app.js';
 import { exampleCv } from './example.js';
-import { PLANS, isPaidMode } from './prices.js';
 import { isLocked, onAccess } from './shop.js';
 import { guard } from './protect.js';
 import { PAGE_H, PAGE_W, framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
@@ -426,7 +425,6 @@ const STEPS = {
         }, h('b', {}, it.level === 'fix' ? 'Rätta' : 'Tips'), h('span', {}, it.text))))),
         h('div', { class: 'finish' }, h('button', { type: 'button', class: 'btn btn--sun', 'data-action': 'pdf' }, 'Ladda ner PDF'),
           h('button', { type: 'button', class: 'btn btn--line', 'data-action': 'save-file' }, 'Spara som fil')),
-        isPaidMode && isLocked(cv) && h('p', { class: 'aside' }, `PDF:en kostar ${PLANS.cv.price} för det här CV:t. Med ett abonnemang för ${PLANS.sub.price} gör du så många du vill.`),
         h('p', { class: 'aside' }, 'Vill du lägga till foto eller referenser, eller ändra varje ord? ', h('a', { href: '../redigera/index.html' }, 'Öppna redigeraren'), '. Allt du har svarat följer med.'),
       ];
     },
