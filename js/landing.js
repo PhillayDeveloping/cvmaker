@@ -1,4 +1,4 @@
-import { STORAGE_KEY, TEMPLATES, isEmpty, normalize } from './model.js';
+import { GROUPS, STORAGE_KEY, TEMPLATES, isEmpty, normalize } from './model.js';
 import { exampleCv } from './example.js';
 import { framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
 
@@ -38,36 +38,68 @@ TIPS.forEach(([key, label], i) => {
 
 const frames = [];
 function fit() {
-  for (const [frame, box] of frames) scaleFrame(frame, box.clientWidth);
+  for (const [frame, box] of frames) if (box.clientWidth) scaleFrame(frame, box.clientWidth);
 }
-function place(design, box) {
-  const frame = framePage(renderPages({ ...cv, design: { ...cv.design, ...design } }, host)[0], box.clientWidth);
+async function place(template, box) {
+  const shown = { ...cv, design: { ...cv.design, template } };
+  await loadCvFonts(shown);
+  const frame = framePage(renderPages(shown, host)[0], box.clientWidth);
   box.replaceChildren(frame);
   frame.inert = true;
   frames.push([frame, box]);
 }
 
+/* ---------- Mallgalleriet ---------- */
+
+const FIRST = 8;
 const list = document.getElementById('templates');
-const looks = { rak: '#0e5c4a', spalt: '#1f4e8c', klassisk: '#22282e', rubrik: '#8a1f3c' };
-Object.entries(TEMPLATES).forEach(([id, t], i) => {
+const groups = document.getElementById('groups');
+const more = document.getElementById('more');
+const all = Object.entries(TEMPLATES);
+let group = 'alla';
+let expanded = false;
+
+const items = all.map(([id, t], i) => {
   const li = document.createElement('li');
   li.innerHTML = '<a><div class="thumb"><div class="thumb-in" aria-hidden="true"></div></div><strong></strong><span></span></a>';
   const a = li.firstElementChild;
   a.href = `skapa/?mall=${id}`;
-  a.style.setProperty('--tone', `var(--flik-${i + 1})`);
+  a.style.setProperty('--tone', `var(--flik-${(i % 5) + 1})`);
   a.querySelector('strong').textContent = t.name;
   a.querySelector('span').textContent = t.info;
   list.append(li);
+  return { id, li, box: li.querySelector('.thumb-in'), group: t.group, drawn: false };
 });
 
-await loadCvFonts(cv);
-place({}, sheet);
-requestAnimationFrame(() => requestAnimationFrame(() => choose('profile')));
-await Promise.all(['serif', 'familjen'].map((font) => loadCvFonts({ design: { font } })));
-[...list.children].forEach((li, i) => {
-  const id = Object.keys(TEMPLATES)[i];
-  place({ template: id, accent: looks[id], font: { klassisk: 'serif', spalt: 'familjen' }[id] ?? 'figtree' }, li.querySelector('.thumb-in'));
+async function showTemplates() {
+  items.forEach((it, i) => { it.li.hidden = group === 'alla' ? !expanded && i >= FIRST : it.group !== group; });
+  more.hidden = group !== 'alla' || expanded;
+  for (const b of groups.children) b.setAttribute('aria-pressed', String(b.dataset.group === group));
+  for (const it of items) {
+    if (it.li.hidden || it.drawn) continue;
+    it.drawn = true;
+    await place(it.id, it.box);
+  }
+}
+
+for (const [key, label] of Object.entries({ alla: 'Alla', ...GROUPS })) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.group = key;
+  b.textContent = label;
+  b.addEventListener('click', () => { group = key; showTemplates(); });
+  groups.append(b);
+}
+more.textContent = `Visa alla ${all.length} mallar`;
+more.addEventListener('click', () => {
+  expanded = true;
+  showTemplates();
+  items[FIRST].li.firstElementChild.focus({ preventScroll: true });
 });
+
+await place('rak', sheet);
+requestAnimationFrame(() => requestAnimationFrame(() => choose('profile')));
+await showTemplates();
 new ResizeObserver(fit).observe(document.body);
 
 try {

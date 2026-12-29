@@ -1,5 +1,5 @@
 // Bygger A4-sidor av ett CV. Samma sidor används i förhandsvisningen, på startsidan, vid utskrift och i PDF:en.
-import { FONTS, LABELS, SIZES, displayUrl, formatPeriod, hasText, isEmpty, parseText, safeUrl } from './model.js';
+import { FONTS, LABELS, SIZES, TEMPLATES, displayUrl, formatPeriod, hasText, initials, isEmpty, lookOf, parseText, safeUrl } from './model.js';
 
 export const PAGE_W = 793.7008; // 210 mm i CSS-pixlar
 export const PAGE_H = 1122.5197; // 297 mm
@@ -95,7 +95,7 @@ const builders = {
 function build(cv) {
   const { template, lang } = cv.design;
   const L = LABELS[lang];
-  const split = template === 'spalt';
+  const { side: split, wideHead, mono, marks } = TEMPLATES[template];
   const main = [];
   const side = [];
 
@@ -124,9 +124,11 @@ function build(cv) {
     c.title.trim() ? el('cv-role', c.title.trim()) : null,
     !split && items.length ? el('cv-contact', items) : null,
   ]));
-  if (photo && !split) header.append(photo);
+  const photoInSide = split && !wideHead;
+  if (photo && !photoInSide) header.append(photo);
+  if (mono && !photo && initials(c.name)) header.prepend(el('cv-mono', initials(c.name)));
   if (split) {
-    if (photo) {
+    if (photo && photoInSide) {
       photo.dataset.section = 'contact';
       side.push(photo);
     }
@@ -143,23 +145,28 @@ function build(cv) {
     section(inSide ? side : main, key, title, builders[key](cv, L, lang, inSide));
   }
   if (isEmpty(cv)) main.push(el('cv-p cv-ghost', el('cv-t', 'Ditt CV växer fram här medan du skriver.')));
-  return { header, main, side, split };
+  if (marks) for (const b of main) if (b.classList.contains('cv-entry')) b.prepend(el('cv-mark'));
+  return { header, main, side };
 }
 
 /* ---------- Sidbrytning ---------- */
 
-function newPage(cv, split) {
-  const { template, accent, font, size } = cv.design;
-  const page = el(`cv cv--${template}`);
+function newPage(cv) {
+  const { template, size } = cv.design;
+  const { accent, font } = lookOf(cv.design);
+  const { side: split, frame } = TEMPLATES[template];
+  const page = el(`cv cv--${template}${split ? ` cv--split cv--${split}` : ''}`);
   const f = FONTS[font];
   page.style.setProperty('--cv-accent', accent);
   page.style.setProperty('--cv-tint', tint(accent, 0.09));
+  page.style.setProperty('--cv-soft', tint(accent, 0.45));
   page.style.setProperty('--cv-line', tint(accent, 0.35));
   page.style.setProperty('--cv-font', `"${f.family}", ${f.fallback}`);
   page.style.setProperty('--cv-fs', `${SIZES[size]}pt`);
   const main = el('cv-col cv-main');
   const side = split ? el('cv-col cv-side') : null;
-  page.append(el('cv-body', [side, main]));
+  if (frame) page.append(el('cv-frame'));
+  page.append(el('cv-body', split === 'right' ? [main, side] : [side, main]));
   return { page, main, side };
 }
 
@@ -204,6 +211,18 @@ function fitContact(col, blocks) {
   items.forEach((item) => item.remove());
 }
 
+/** Krymper långa namn tills inget ord bryts och namnet får plats på två rader. */
+function fitName(name) {
+  const full = parseFloat(getComputedStyle(name).fontSize);
+  name.style.overflowWrap = 'normal';
+  for (let share = 1; share >= 0.4; share -= 0.05) {
+    name.style.fontSize = `${full * share}px`;
+    const lines = Math.round(name.clientHeight / parseFloat(getComputedStyle(name).lineHeight));
+    if (name.scrollWidth <= name.clientWidth && lines <= 2) return;
+  }
+  name.style.overflowWrap = '';
+}
+
 function flow(blocks, colAt) {
   // Rubriker hålls ihop med det som följer.
   const groups = [];
@@ -238,11 +257,12 @@ function flow(blocks, colAt) {
  * (den får ligga utanför skärmen) eftersom sidbrytningen mäts på riktigt.
  */
 export function renderPages(cv, host) {
-  const { header, main, side, split } = build(cv);
+  const { header, main, side } = build(cv);
+  const { side: split, wideHead } = TEMPLATES[cv.design.template];
   const pages = [];
   const pageAt = (i) => {
     while (pages.length <= i) {
-      const p = newPage(cv, split);
+      const p = newPage(cv);
       if (pages.length) p.page.classList.add('cv--next');
       host.append(p.page);
       pages.push(p);
@@ -250,7 +270,8 @@ export function renderPages(cv, host) {
     return pages[i];
   };
   const first = pageAt(0);
-  (split ? first.page.querySelector('.cv-main') : first.page).prepend(header);
+  (split && !wideHead ? first.page.querySelector('.cv-main') : first.page).prepend(header);
+  fitName(header.querySelector('.cv-name'));
   if (split) fitContact(first.side, side);
   if (split) flow(side, (i) => pageAt(i).side);
   flow(main, (i) => pageAt(i).main);
@@ -269,7 +290,7 @@ export function measureHost() {
 }
 
 export const loadCvFonts = (cv) => {
-  const { family } = FONTS[cv.design.font];
+  const { family } = FONTS[lookOf(cv.design).font];
   const sample = 'aåłş'; // Tvingar fram både latin och latin-ext.
   return Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px "${family}"`, sample))).catch(() => {});
 };

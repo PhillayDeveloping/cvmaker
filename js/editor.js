@@ -1,6 +1,6 @@
 import {
-  ACCENTS, BLANK, FONTS, LABELS, LANG_LEVELS, SIZES, STORAGE_KEY, TEMPLATES,
-  containsPersonnummer, emptyCv, fileName, formatPeriod, isEmpty, isNewestFirst, looksLikeCv, newestFirst, normalize, review,
+  ACCENTS, BLANK, FONTS, GROUPS, LABELS, LANG_LEVELS, SIZES, STORAGE_KEY, TEMPLATES,
+  clean, containsPersonnummer, emptyCv, fileName, formatPeriod, isEmpty, isNewestFirst, looksLikeCv, newestFirst, normalize, review,
 } from './model.js';
 import { exampleCv } from './example.js';
 import { framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
@@ -10,12 +10,13 @@ const $ = (id) => document.getElementById(id);
 const TABS = [
   ['contact', 'Kontakt'], ['profile', 'Profil'], ['work', 'Erfarenhet'], ['education', 'Utbildning'], ['skills', 'Kompetenser'],
   ['languages', 'Språk'], ['courses', 'Kurser'], ['volunteer', 'Ideellt'], ['references', 'Referenser'], ['other', 'Övrigt'],
-  ['design', 'Utseende'], ['review', 'Granska'],
+  ['templates', 'Mallar'], ['design', 'Utseende'], ['review', 'Granska'],
 ];
 
 let cv = load();
 let tab = 'contact';
 let pageCount = 1;
+let group = 'alla'; // Valt filter bland mallarna
 const opened = new WeakSet(); // Utfällda poster
 const host = measureHost();
 
@@ -87,7 +88,7 @@ function field(label, target, key, opts = {}) {
   const input = h(multiline ? 'textarea' : 'input', {
     id, type: multiline ? null : 'text', value: target[key], autocomplete: 'off', 'aria-describedby': hint ? `${id}h` : null, ...attrs,
     oninput: () => {
-      target[key] = input.value.normalize('NFC');
+      target[key] = clean(input.value);
       check();
       onchange?.();
       changed();
@@ -281,7 +282,7 @@ const PANELS = {
     const input = h('input', { type: 'text', id: 'skill', autocomplete: 'off', placeholder: 'Till exempel: Excel' });
     const add = () => {
       const have = new Set(cv.skills.map((s) => s.toLowerCase()));
-      for (const s of input.value.normalize('NFC').split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)) {
+      for (const s of clean(input.value).split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)) {
         if (!have.has(s.toLowerCase())) cv.skills.push(s);
         have.add(s.toLowerCase());
       }
@@ -334,21 +335,41 @@ const PANELS = {
       field('Rubrik', cv.other, 'title', { wide: true, placeholder: 'Övrigt' }),
       field('Text', cv.other, 'text', { wide: true, multiline: true, hint: 'Börja en rad med - för att göra en punkt.' })),
   ],
+  templates() {
+    const looks = h('div', { class: 'looks' }, radios('template', TEMPLATES, cv.design.template,
+      (v, t) => [h('div', { class: 'thumb', 'data-thumb': v }), h('b', {}, t.name), h('small', {}, t.info)],
+      (v) => { cv.design.template = v; changed(); }));
+    const filter = (value) => {
+      group = value;
+      for (const label of looks.children) label.hidden = value !== 'alla' && TEMPLATES[label.firstChild.value].group !== value;
+      drawThumbs();
+    };
+    const out = [
+      ...heading('Mallar', `${Object.keys(TEMPLATES).length} att välja mellan. Texten följer med när du byter.`),
+      h('fieldset', { class: 'block' }, h('legend', { class: 'sr' }, 'Visa mallar'),
+        h('div', { class: 'pills', style: 'margin:0' }, radios('group', { alla: 'Alla', ...GROUPS }, group, (v, name) => h('span', {}, name), filter))),
+      h('fieldset', { class: 'block' }, h('legend', { class: 'sr' }, 'Mall'), looks),
+    ];
+    for (const label of looks.children) label.hidden = group !== 'alla' && TEMPLATES[label.firstChild.value].group !== group;
+    return out;
+  },
   design() {
     const d = cv.design;
     const pick = (key) => (value) => {
       d[key] = value;
       changed();
-      if (key !== 'template') drawThumbs();
     };
+    const own = TEMPLATES[d.template];
     return [
-      ...heading('Utseende', 'Prova dig fram. Innehållet påverkas inte.'),
-      h('fieldset', { class: 'block' }, h('legend', {}, 'Mall'),
-        h('div', { class: 'looks' }, radios('template', TEMPLATES, d.template, (v, t) => [h('div', { class: 'thumb', 'data-thumb': v }), t.name], pick('template')))),
+      ...heading('Utseende', `Du använder mallen ${own.name}. Här ändrar du färg, typsnitt och ordning.`),
       h('fieldset', { class: 'block' }, h('legend', {}, 'Färg'),
-        h('div', { class: 'swatches' }, radios('accent', ACCENTS, d.accent, (v, name) => h('span', { style: `--c:${v}`, title: name }, h('i', { class: 'sr' }, name)), pick('accent')))),
+        h('div', { class: 'pills swatches' },
+          radios('accent', { '': 'Mallens färg' }, d.accent, (v, name) => h('span', { class: 'own' }, h('i', { style: `background:${own.accent}` }), name), pick('accent')),
+          radios('accent', ACCENTS, d.accent, (v, name) => h('span', { class: 'swatch', style: `--c:${v}`, title: name }, h('i', { class: 'sr' }, name)), pick('accent')))),
       h('fieldset', { class: 'block' }, h('legend', {}, 'Typsnitt'),
-        h('div', { class: 'pills' }, radios('font', FONTS, d.font, (v, f) => h('span', { style: `font-family:"${f.family}"` }, f.name), pick('font')))),
+        h('div', { class: 'pills' },
+          radios('font', { '': `Mallens (${FONTS[own.font].name})` }, d.font, (v, name) => h('span', {}, name), pick('font')),
+          radios('font', FONTS, d.font, (v, f) => h('span', { style: `font-family:"${f.family}"` }, f.name), pick('font')))),
       h('fieldset', { class: 'block' }, h('legend', {}, 'Textstorlek'),
         h('div', { class: 'pills' }, radios('size', SIZES, d.size, (v) => h('span', {}, v[0].toUpperCase() + v.slice(1)), pick('size')))),
       h('fieldset', { class: 'block' }, h('legend', {}, 'Språk på rubriker och datum'),
@@ -389,7 +410,7 @@ function drawPanel() {
   panel.style.setProperty('--flik', flik(tab));
   panel.replaceChildren(...PANELS[tab]().flat().filter(Boolean),
     ...(next ? [h('div', { class: 'next' }, button(`Nästa: ${next[1]}`, () => go(next[0]), 'btn btn--main'))] : []));
-  if (tab === 'design') drawThumbs();
+  if (tab === 'templates') drawThumbs();
 }
 
 function go(key) {
@@ -404,17 +425,20 @@ function go(key) {
   $('panel').focus({ preventScroll: true });
 }
 
-function drawThumbs() {
+let thumbRun = 0;
+async function drawThumbs() {
+  const mine = (thumbRun += 1);
   const base = isEmpty(cv) ? exampleCv() : cv;
-  loadCvFonts(cv).then(() => {
-    for (const box of $('panel').querySelectorAll('[data-thumb]')) {
-      const page = renderPages({ ...base, design: { ...cv.design, template: box.dataset.thumb } }, host)[0];
-      const frame = framePage(page, box.clientWidth);
-      frame.inert = true;
-      frame.setAttribute('aria-hidden', 'true');
-      box.replaceChildren(frame);
-    }
-  });
+  for (const box of $('panel').querySelectorAll('[data-thumb]')) {
+    if (box.childElementCount || !box.clientWidth) continue;
+    const shown = { ...base, design: { ...cv.design, template: box.dataset.thumb } };
+    await loadCvFonts(shown);
+    if (mine !== thumbRun || !box.isConnected) return;
+    const frame = framePage(renderPages(shown, host)[0], box.clientWidth);
+    frame.inert = true;
+    frame.setAttribute('aria-hidden', 'true');
+    box.replaceChildren(frame);
+  }
 }
 
 const sheetWidth = () => {

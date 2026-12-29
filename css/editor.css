@@ -82,17 +82,19 @@ textarea { display: block; resize: vertical; min-height: 9rem; line-height: 1.5;
 
 .block { margin-top: 1.9rem; }
 .block > legend, .block > h3 { padding: 0; font: 700 1.25rem/1.2 var(--display); }
-.looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: .8rem; }
-.looks label { cursor: pointer; font-weight: 700; text-align: center; }
-.looks input, .swatches input, .pills input { position: absolute; opacity: 0; pointer-events: none; }
-.looks .thumb { aspect-ratio: 210 / 297; margin-bottom: .4rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1.5px var(--desk-2); }
-.looks input:checked + .thumb { box-shadow: 0 0 0 3px var(--ink); }
-.looks input:focus-visible + .thumb { outline: 3px solid var(--flik); outline-offset: 4px; }
-.swatches, .pills { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
-.swatches label { cursor: pointer; }
-.swatches span { display: block; width: 2.75rem; height: 2.75rem; border-radius: 8px; background: var(--c); border: 4px solid #fff; box-shadow: 0 0 0 1.5px var(--desk-2); }
-.swatches input:checked + span { box-shadow: 0 0 0 3px var(--ink); }
-.swatches input:focus-visible + span { outline: 3px solid var(--flik); outline-offset: 4px; }
+.looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1.1rem; }
+.looks label { cursor: pointer; }
+.looks b { display: block; font: 700 1.15rem/1.2 var(--display); }
+.looks small { display: block; margin-top: .15rem; color: var(--ink-2); font-size: .95rem; line-height: 1.35; }
+.looks input, .pills input { position: absolute; opacity: 0; pointer-events: none; }
+.looks .thumb { aspect-ratio: 210 / 297; margin-bottom: .6rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1.5px var(--desk-2); }
+.looks label:hover .thumb { box-shadow: 0 0 0 3px var(--desk-2); }
+.looks input:checked + .thumb { box-shadow: 0 0 0 4px var(--ink); }
+.looks input:focus-visible + .thumb { outline: 3px solid var(--flik); outline-offset: 5px; }
+.pills { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.pills .swatch { width: 2.75rem; padding: 0; background: var(--c); border: 4px solid #fff; box-shadow: 0 0 0 1.5px var(--desk-2); }
+.pills input:checked + .swatch { background: var(--c); box-shadow: 0 0 0 3px var(--ink); }
+.own i { width: 1.1rem; height: 1.1rem; margin-right: .55rem; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
 .pills label { cursor: pointer; }
 .pills span { display: flex; align-items: center; min-height: 2.75rem; padding: .3rem 1rem; border-radius: 7px; background: var(--desk); }
 .pills input:checked + span { background: var(--ink); color: #fff; }

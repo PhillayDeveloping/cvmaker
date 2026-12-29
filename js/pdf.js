@@ -1,5 +1,5 @@
 // Gör en PDF med riktig, markerbar text genom att läsa av de färdiga sidorna i webbläsaren.
-import { FONTS, fileName } from './model.js';
+import { FONTS, fileName, lookOf } from './model.js';
 import { PAGE_W, loadCvFonts, renderPages } from './render.js';
 
 const PT = 0.75; // CSS-pixel till punkt
@@ -39,6 +39,13 @@ function parseColor(value) {
   return n.slice(0, 3).map((x) => x / 255);
 }
 
+/** Rektangel med runda hörn som SVG-bana. En kvadrat med radien halva sidan blir en cirkel. */
+function roundedRect(w, h, r) {
+  const c = r * 0.4477; // Avståndet från hörnet till bézierkurvans kontrollpunkt
+  return `M${r},0 L${w - r},0 C${w - c},0 ${w},${c} ${w},${r} L${w},${h - r} C${w},${h - c} ${w - c},${h} ${w - r},${h} `
+    + `L${r},${h} C${c},${h} 0,${h - c} 0,${h - r} L0,${r} C0,${c} ${c},0 ${r},0 Z`;
+}
+
 /** Beskär bilden som object-fit: cover och ger den rund form. */
 async function roundPhoto(img) {
   await img.decode();
@@ -66,7 +73,7 @@ export async function createPdf(cv, host) {
 
   // Fyra filer per typsnitt: normal/fet x latin/latin-ext. De bäddas in först när de används.
   // woff och inte woff2: fontkit klarar inte att plocka ut enskilda tecken ur woff2.
-  const base = FONTS[cv.design.font].file;
+  const base = FONTS[lookOf(cv.design).font].file;
   const fonts = {};
   await Promise.all([400, 700].flatMap((w) => ['latin', 'latin-ext'].map(async (set) => {
     const bytes = await fetchBytes(`../fonts/${base}-${set}-${w}-normal.woff`);
@@ -106,13 +113,27 @@ export async function createPdf(cv, host) {
     const measure = document.createElement('canvas').getContext('2d');
 
     // 1. Bakgrunder, linjer och bilder
-    for (const node of dom.querySelectorAll('*')) {
+    for (const node of [dom, ...dom.querySelectorAll('*')]) {
       const cs = getComputedStyle(node);
       const rect = node.getBoundingClientRect();
+      const { left, top, right, bottom, width, height } = rect;
       const bg = parseColor(cs.backgroundColor);
-      if (bg) page.drawRectangle({ ...box(rect), color: P.rgb(...bg) });
-      const bw = parseFloat(cs.borderBottomWidth);
-      if (bw > 0) page.drawRectangle({ ...box({ left: rect.left, bottom: rect.bottom, width: rect.width, height: bw }), color: P.rgb(...parseColor(cs.borderBottomColor)) });
+      if (bg && width && height) {
+        const value = parseFloat(cs.borderTopLeftRadius);
+        const radius = Math.min(cs.borderTopLeftRadius.endsWith('%') ? (width * value) / 100 : value, width / 2, height / 2) * k;
+        const b = box(rect);
+        if (radius > 0) page.drawSvgPath(roundedRect(b.width, b.height, radius), { x: b.x, y: b.y + b.height, color: P.rgb(...bg) });
+        else page.drawRectangle({ ...b, color: P.rgb(...bg) });
+      }
+      const line = (side, r) => {
+        const color = parseColor(cs[`border${side}Color`]);
+        if (color && r.width > 0 && r.height > 0) page.drawRectangle({ ...box({ ...r, bottom: r.top + r.height }), color: P.rgb(...color) });
+      };
+      const bw = (side) => parseFloat(cs[`border${side}Width`]);
+      line('Top', { left, top, width, height: bw('Top') });
+      line('Bottom', { left, top: bottom - bw('Bottom'), width, height: bw('Bottom') });
+      line('Left', { left, top, width: bw('Left'), height });
+      line('Right', { left: right - bw('Right'), top, width: bw('Right'), height });
       if (node.tagName === 'IMG') page.drawImage(await doc.embedPng(await roundPhoto(node)), box(rect));
     }
 

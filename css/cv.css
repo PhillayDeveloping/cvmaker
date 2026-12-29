@@ -9,22 +9,28 @@
 
 .cv, .cv * { box-sizing: border-box; margin: 0; }
 .cv {
-  width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column;
+  width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; position: relative;
   background-color: #fff; color: rgb(29, 36, 41); font: 400 var(--cv-fs)/1.45 var(--cv-font);
   font-variant-ligatures: none; font-synthesis: none; text-align: left; overflow-wrap: anywhere; hyphens: manual;
 }
 .cv-body { flex: 1; min-height: 0; display: flex; }
-.cv-col { flex: 1; min-width: 0; }
+.cv-head { display: flex; justify-content: space-between; align-items: center; gap: 8mm; padding: 18mm 18mm 0 20mm; }
+.cv-head-text { flex: 1; min-width: 0; }
+.cv-col { flex: 1; min-width: 0; padding: 9mm 18mm 16mm 20mm; }
+.cv--next .cv-col { padding-top: 18mm; }
 
 .cv-name { font-weight: 700; font-size: 2.9em; line-height: 1.1; }
 .cv-role { font-size: 1.35em; line-height: 1.3; margin-top: 1mm; }
 .cv-contact { display: flex; flex-wrap: wrap; gap: .6mm 5mm; margin-top: 3.5mm; }
 .cv-link { color: inherit; text-decoration: none; }
 .cv-photo { display: block; object-fit: cover; border-radius: 50%; width: 32mm; height: 32mm; flex: none; }
-.cv-h { font-weight: 700; font-size: 1.25em; line-height: 1.3; color: var(--cv-accent); margin-top: 7mm; margin-bottom: 1.8mm; }
+.cv-h { font-weight: 700; font-size: 1.25em; line-height: 1.3; color: var(--cv-accent); margin-top: 6mm; margin-bottom: 1.6mm; }
 .cv-title { font-weight: 700; }
 .cv-org, .cv-when { color: rgb(77, 87, 94); }
-.cv-entry { margin-top: 3.2mm; }
+.cv-entry { margin-top: 2.8mm; display: grid; grid-template-columns: 1fr auto; column-gap: 6mm; position: relative; }
+/* Titel till vänster, årtal till höger. Årtalet ligger först i texten så att ordningen blir rätt när man kopierar. */
+.cv-when { grid-area: 1 / 2; }
+.cv-what { grid-area: 1 / 1; }
 .cv-h + .cv-entry { margin-top: 0; }
 .cv-tight { margin-top: 1mm; }
 .cv-p + .cv-p { margin-top: 1.2mm; }
@@ -37,42 +43,150 @@
 .cv-col > :first-child { margin-top: 0; }
 .cv-ghost { color: rgb(140, 150, 156); }
 
-/* Rak */
-.cv--rak { --when: 38mm; }
-.cv--rak .cv-head { padding: 18mm 18mm 0 20mm; display: flex; justify-content: space-between; gap: 8mm; }
+/* ---------- Mallar ----------
+   Grundutseendet ovan är en spalt med årtalen till höger. Varje mall ändrar bara det som skiljer. */
+
+/* Sidospalt, gemensamt */
+.cv--split .cv-side { flex: none; width: 71mm; padding: 18mm 7mm 16mm 18mm; }
+.cv--split .cv-main { padding: 18mm 16mm 16mm 10mm; }
+.cv--split .cv-main > .cv-head { padding: 0; }
+.cv--split .cv-main > .cv-head + * { margin-top: 8mm; }
+.cv--split .cv-side .cv-photo { width: 36mm; height: 36mm; }
+.cv--split .cv-side .cv-photo + .cv-h { margin-top: 8mm; }
+.cv--right .cv-side { width: 66mm; padding: 9mm 16mm 16mm 7mm; }
+.cv--right .cv-main { padding: 9mm 8mm 16mm 18mm; }
+.cv--right.cv--next .cv-col { padding-top: 18mm; }
+
 .cv--rak .cv-role { color: var(--cv-accent); }
-.cv--rak .cv-col { padding: 9mm 18mm 16mm 20mm; }
-.cv--rak.cv--next .cv-col { padding-top: 18mm; }
-.cv--rak .cv-entry { display: grid; grid-template-columns: var(--when) 1fr; }
-.cv--rak .cv-in { margin-left: var(--when); }
+:is(.cv--rak, .cv--teknisk) .cv-entry { grid-template-columns: 38mm 1fr; column-gap: 0; }
+:is(.cv--rak, .cv--teknisk) .cv-when { grid-area: 1 / 1; }
+:is(.cv--rak, .cv--teknisk) .cv-what { grid-area: 1 / 2; }
+:is(.cv--rak, .cv--teknisk) .cv-in { margin-left: 38mm; }
 
-/* Spalt */
-.cv--spalt .cv-side { flex: none; width: 71mm; padding: 18mm 7mm 16mm 18mm; background-color: var(--cv-tint); }
-.cv--spalt .cv-main { padding: 18mm 16mm 16mm 10mm; }
-.cv--spalt .cv-main > .cv-head + * { margin-top: 8mm; }
+.cv--spalt .cv-side { background-color: var(--cv-tint); }
 .cv--spalt .cv-role { color: var(--cv-accent); }
-.cv--spalt .cv-side .cv-photo { width: 36mm; height: 36mm; }
-.cv--spalt .cv-side .cv-photo + .cv-h { margin-top: 8mm; }
 
-/* Klassisk */
-.cv--klassisk .cv-head { padding: 18mm 22mm 0; text-align: center; }
-.cv--klassisk .cv-head { display: flex; flex-direction: column-reverse; align-items: center; gap: 4mm; }
-.cv--klassisk .cv-contact { justify-content: center; }
-.cv--klassisk .cv-col { padding: 9mm 22mm 16mm; }
-.cv--klassisk.cv--next .cv-col { padding-top: 18mm; }
+.cv--kontrast .cv-side { background-color: var(--cv-accent); color: rgb(255, 255, 255); }
+.cv--kontrast .cv-side :is(.cv-h, .cv-org) { color: rgb(255, 255, 255); }
+.cv--kontrast .cv-side .cv-h { border-bottom: .3mm solid var(--cv-soft); padding-bottom: 1mm; margin-bottom: 2.4mm; }
+.cv--kontrast .cv-name { font-size: 3.2em; }
+
+.cv--delad .cv-head { background-color: var(--cv-accent); color: rgb(255, 255, 255); padding: 14mm 16mm 12mm 18mm; }
+.cv--delad .cv-side { background-color: var(--cv-tint); padding-top: 11mm; }
+.cv--delad .cv-main { padding-top: 11mm; }
+.cv--delad.cv--next .cv-col { padding-top: 18mm; }
+.cv--delad .cv-h { font-size: 1.15em; }
+
+.cv--hogerspalt .cv-head { margin: 0 16mm 0 18mm; padding: 18mm 0 6mm; border-bottom: .8mm solid var(--cv-accent); }
+.cv--hogerspalt .cv-side { border-left: .3mm solid var(--cv-line); }
+
+.cv--klassisk .cv-head, .cv--akademisk .cv-head, .cv--ram .cv-head { flex-direction: column-reverse; gap: 4mm; text-align: center; padding: 18mm 22mm 0; }
+.cv--klassisk .cv-head-text, .cv--akademisk .cv-head-text, .cv--ram .cv-head-text { flex: none; width: 100%; }
+.cv--klassisk .cv-contact, .cv--akademisk .cv-contact, .cv--ram .cv-contact { justify-content: center; }
+.cv--klassisk .cv-col { padding-left: 22mm; padding-right: 22mm; }
 .cv--klassisk .cv-h { border-bottom: .3mm solid var(--cv-line); padding-bottom: 1mm; margin-bottom: 2.6mm; }
 
-/* Rubrik */
-.cv--rubrik .cv-head {
-  padding: 16mm 18mm 13mm 20mm; background-color: var(--cv-accent); color: rgb(255, 255, 255);
-  display: flex; justify-content: space-between; align-items: center; gap: 8mm;
-}
-.cv--rubrik .cv-name { font-size: 3.5em; }
-.cv--rubrik .cv-col { padding: 11mm 18mm 16mm 20mm; }
-.cv--rubrik.cv--next .cv-col { padding-top: 18mm; }
-.cv--rubrik .cv-head .cv-ghost { color: rgb(255, 255, 255); }
+.cv--akademisk { font-size: calc(var(--cv-fs) * 1.08); line-height: 1.32; }
+.cv--akademisk .cv-name { font-size: 2.3em; }
+.cv--akademisk .cv-role { font-size: 1.1em; }
+.cv--akademisk .cv-contact { margin-top: 2mm; }
+.cv--akademisk .cv-col { padding-top: 6mm; }
+.cv--akademisk.cv--next .cv-col { padding-top: 18mm; }
+.cv--akademisk .cv-h { text-align: center; margin-top: 5mm; margin-bottom: 2mm; padding-bottom: .6mm; border-bottom: .3mm solid var(--cv-accent); }
+.cv--akademisk .cv-entry { margin-top: 2.2mm; }
+.cv--akademisk .cv-h + .cv-entry { margin-top: 0; }
+.cv--akademisk :is(.cv-org, .cv-when) { color: inherit; }
 
-/* Titel till vänster, årtal till höger. Årtalet ligger först i texten så att ordningen blir rätt när man kopierar. */
-:is(.cv--spalt, .cv--klassisk, .cv--rubrik) .cv-entry { display: grid; grid-template-columns: 1fr auto; column-gap: 6mm; }
-:is(.cv--spalt, .cv--klassisk, .cv--rubrik) .cv-when { grid-area: 1 / 2; }
-:is(.cv--spalt, .cv--klassisk, .cv--rubrik) .cv-what { grid-area: 1 / 1; }
+.cv--ledare { font-size: calc(var(--cv-fs) * 1.12); line-height: 1.38; }
+.cv--ledare .cv-head { padding: 22mm 24mm 7mm; }
+.cv--ledare .cv-name { font-weight: 400; font-size: 4em; line-height: 1; color: var(--cv-accent); }
+.cv--ledare .cv-role { margin-top: 2mm; }
+.cv--ledare .cv-body { margin: 0 24mm; border-top: .6mm solid var(--cv-accent); }
+.cv--ledare .cv-col { padding: 8mm 0 18mm; }
+.cv--ledare.cv--next .cv-body { border-top-width: 0; }
+.cv--ledare.cv--next .cv-col { padding-top: 20mm; }
+.cv--ledare .cv-h { font-weight: 400; font-size: 1.55em; line-height: 1.2; }
+
+.cv-frame { position: absolute; left: 8mm; top: 8mm; right: 8mm; bottom: 8mm; border: .4mm solid var(--cv-accent); }
+.cv--ram .cv-head { padding-top: 20mm; }
+.cv--ram .cv-name { color: var(--cv-accent); }
+.cv--ram .cv-col { padding: 7mm 24mm 18mm; }
+.cv--ram.cv--next .cv-col { padding-top: 20mm; }
+.cv--ram .cv-h { text-align: center; }
+
+.cv--luft .cv-head { padding: 26mm 30mm 0; }
+.cv--luft .cv-name { font-weight: 400; font-size: 2.7em; }
+.cv--luft .cv-role { color: rgb(77, 87, 94); }
+.cv--luft .cv-col { padding: 13mm 30mm 22mm; }
+.cv--luft.cv--next .cv-col { padding-top: 26mm; }
+.cv--luft .cv-h { font-size: 1em; margin-top: 10mm; margin-bottom: 2.4mm; }
+.cv--luft .cv-title { font-weight: 400; }
+
+.cv--marginal .cv-head { padding-bottom: 7mm; }
+.cv--marginal .cv-col { padding-top: 5mm; }
+.cv--marginal.cv--next .cv-col { padding-top: 18mm; }
+.cv--marginal .cv-col > * { margin-left: 46mm; }
+.cv--marginal .cv-col > .cv-h { margin-left: 0; height: 0; font-size: 1.1em; line-height: 1.32; margin-top: 8mm; margin-bottom: 0; }
+.cv--marginal .cv-col > .cv-h:first-child { margin-top: 0; }
+.cv--marginal .cv-col > .cv-h ~ .cv-in { margin-left: 46mm; }
+
+.cv--kompakt { font-size: calc(var(--cv-fs) * .94); line-height: 1.34; }
+.cv--kompakt .cv-head { padding: 12mm 14mm 0; }
+.cv--kompakt .cv-name { font-size: 2.3em; }
+.cv--kompakt .cv-role { font-size: 1.15em; margin-top: 0; }
+.cv--kompakt .cv-contact { margin-top: 1.6mm; }
+.cv--kompakt .cv-photo { width: 24mm; height: 24mm; }
+.cv--kompakt .cv-col { padding: 5mm 14mm 11mm; }
+.cv--kompakt.cv--next .cv-col { padding-top: 12mm; }
+.cv--kompakt .cv-h { font-size: 1.1em; margin-top: 4mm; margin-bottom: 1.2mm; border-bottom: .3mm solid var(--cv-line); }
+.cv--kompakt .cv-entry { margin-top: 1.8mm; }
+.cv--kompakt .cv-h + .cv-entry { margin-top: 0; }
+.cv--kompakt .cv-what { display: flex; flex-wrap: wrap; column-gap: 3mm; }
+.cv--kompakt .cv-in, .cv--kompakt .cv-in + .cv-in { margin-top: .2mm; }
+
+.cv--teknisk { font-size: calc(var(--cv-fs) * .88); }
+.cv--teknisk .cv-name { font-size: 2.6em; color: var(--cv-accent); }
+.cv--teknisk .cv-h { border-top: .3mm solid var(--cv-accent); padding-top: 2mm; font-size: 1.15em; }
+.cv--teknisk .cv-entry { grid-template-columns: 46mm 1fr; }
+.cv--teknisk .cv-in { margin-left: 46mm; }
+
+.cv--rubrik .cv-head { padding: 16mm 18mm 13mm 20mm; background-color: var(--cv-accent); color: rgb(255, 255, 255); }
+.cv--rubrik .cv-name { font-size: 3.5em; }
+.cv--rubrik .cv-col { padding-top: 11mm; }
+.cv--rubrik.cv--next .cv-col { padding-top: 18mm; }
+:is(.cv--rubrik, .cv--delad) .cv-head .cv-ghost { color: rgb(255, 255, 255); }
+
+.cv--tidslinje .cv-name { color: var(--cv-accent); }
+.cv--tidslinje .cv-entry { grid-template-columns: 1fr; margin-top: 0; padding-top: 3.4mm; }
+.cv--tidslinje .cv-h + .cv-entry, .cv--tidslinje .cv-col > .cv-entry:first-child { padding-top: 0; }
+.cv--tidslinje :is(.cv-entry, .cv-in) { margin-left: 1.5mm; padding-left: 6mm; border-left: .5mm solid var(--cv-line); }
+.cv--tidslinje .cv-in, .cv--tidslinje .cv-in + .cv-in { margin-top: 0; padding-top: .7mm; }
+.cv--tidslinje .cv-when { grid-area: 1 / 1; color: var(--cv-accent); }
+.cv--tidslinje .cv-what { grid-area: 2 / 1; }
+.cv--tidslinje .cv-mark { position: absolute; left: -1.75mm; bottom: auto; top: 4.4mm; width: 3mm; height: 3mm; border-radius: 50%; background-color: var(--cv-accent); }
+.cv--tidslinje .cv-h + .cv-entry > .cv-mark, .cv--tidslinje .cv-col > .cv-entry:first-child > .cv-mark { top: 1mm; }
+
+.cv-mono { flex: none; width: 27mm; height: 27mm; display: flex; align-items: center; justify-content: center; border-radius: 50%; background-color: var(--cv-accent); color: rgb(255, 255, 255); font-weight: 700; font-size: 2.7em; line-height: 1; }
+.cv--monogram .cv-head { justify-content: flex-start; }
+.cv--monogram .cv-photo { order: -1; }
+.cv--monogram .cv-name { font-size: 2.6em; }
+.cv--monogram .cv-h { font-size: 1.15em; }
+
+.cv--pastell .cv-head { margin: 10mm 10mm 0; padding: 10mm 10mm 9mm; border-radius: 6mm; background-color: var(--cv-tint); }
+.cv--pastell .cv-name { color: var(--cv-accent); }
+.cv--pastell .cv-col { padding-top: 8mm; }
+.cv--pastell.cv--next .cv-col { padding-top: 18mm; }
+.cv--pastell .cv-h { width: fit-content; margin-left: -4mm; padding: 1mm 4mm; border-radius: 4mm; background-color: var(--cv-tint); font-size: 1.1em; margin-bottom: 2.4mm; }
+
+.cv--etikett .cv-name { font-size: 3.2em; }
+.cv--etikett .cv-role { color: var(--cv-accent); }
+.cv--etikett .cv-h { width: fit-content; padding: .8mm 3mm; background-color: var(--cv-accent); color: rgb(255, 255, 255); font-size: 1.05em; margin-bottom: 2.4mm; }
+
+.cv--kant { border-left: 7mm solid var(--cv-accent); }
+.cv--kant .cv-name { font-size: 3.3em; }
+
+.cv--affisch .cv-head { padding: 15mm 16mm 0 16mm; align-items: flex-start; }
+.cv--affisch .cv-name { font-size: 6em; line-height: .95; color: var(--cv-accent); }
+.cv--affisch .cv-role { font-size: 1.8em; margin-top: 3mm; }
+.cv--affisch .cv-col { padding-left: 16mm; padding-right: 16mm; }
+.cv--affisch .cv-h { font-size: 1.6em; line-height: 1.2; }

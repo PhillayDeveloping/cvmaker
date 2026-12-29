@@ -59,7 +59,12 @@
 .band { background: var(--paper); padding-block: 5rem; }
 .wrap h2 { font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -.025em; }
 .lead { margin-top: .8rem; max-width: 36rem; color: var(--ink-2); font-size: 1.15rem; }
-.templates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.6rem; margin-top: 2.5rem; }
+.groups { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+.groups button { min-height: 2.75rem; padding: .3rem 1.1rem; border: 0; border-radius: 8px; background: var(--desk); }
+.groups button:hover { background: var(--desk-2); }
+.groups button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.more { display: flex; justify-content: center; margin-top: 2.75rem; }
+.templates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.6rem; margin-top: 1.75rem; }
 .templates a { display: block; color: inherit; text-decoration: none; }
 .templates .thumb { background: var(--desk); padding: 1.1rem; border-radius: 10px; transition: background-color .15s; }
 .templates .thumb-in { aspect-ratio: 210 / 297; background: #fff; overflow: hidden; }

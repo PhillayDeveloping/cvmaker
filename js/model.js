@@ -2,28 +2,69 @@
 
 export const STORAGE_KEY = 'meritparmen.cv';
 
+export const GROUPS = { enkel: 'Enkla', klassisk: 'Klassiska', spalt: 'Med sidospalt', farg: 'Färgstarka' };
+
+// Ordningen är den som visas i galleriet. Blanda grupperna, för startsidan visar bara de första åtta.
+// side: kontakt, kompetenser och språk får en egen kolumn. wideHead: namnet går över hela sidan även då.
+// mono: initialer i sidhuvudet. marks: prickar vid varje post. frame: ram runt sidan.
 export const TEMPLATES = {
-  rak: { name: 'Rak', info: 'En spalt med årtalen till vänster. Lätt att skumma.' },
-  spalt: { name: 'Spalt', info: 'Kontakt, språk och kompetenser i en egen kolumn.' },
-  klassisk: { name: 'Klassisk', info: 'Centrerat namn och tunna linjer. Passar formella tjänster.' },
-  rubrik: { name: 'Rubrik', info: 'Namnet på en färgad platta. Syns i högen.' },
+  rak: { name: 'Rak', group: 'enkel', accent: '#0e5c4a', font: 'figtree', info: 'Årtalen i en egen kolumn. Lätt att skumma.' },
+  kontrast: { name: 'Kontrast', group: 'spalt', side: 'left', accent: '#1b2f52', font: 'lato', info: 'Mörk sidospalt med vit text.' },
+  klassisk: { name: 'Klassisk', group: 'klassisk', accent: '#22282e', font: 'serif', info: 'Centrerat namn och tunna linjer.' },
+  rubrik: { name: 'Rubrik', group: 'farg', accent: '#8a1f3c', font: 'figtree', info: 'Namnet på en färgad platta.' },
+  spalt: { name: 'Spalt', group: 'spalt', side: 'left', accent: '#1f4e8c', font: 'familjen', info: 'Ljust tonad sidospalt.' },
+  tidslinje: { name: 'Tidslinje', group: 'farg', marks: true, accent: '#0b6472', font: 'figtree', info: 'Jobb och skolor längs en linje.' },
+  ledare: { name: 'Ledare', group: 'klassisk', accent: '#1b2f52', font: 'garamond', info: 'Stort namn och gott om luft. För chefsroller.' },
+  monogram: { name: 'Monogram', group: 'farg', mono: true, accent: '#a3325f', font: 'montserrat', info: 'Dina initialer som märke.' },
+  luft: { name: 'Luft', group: 'enkel', accent: '#22282e', font: 'lato', info: 'Avskalad, med stora marginaler.' },
+  delad: { name: 'Delad', group: 'spalt', side: 'left', wideHead: true, accent: '#0e5c4a', font: 'montserrat', info: 'Färgat sidhuvud och tonad spalt.' },
+  marginal: { name: 'Marginal', group: 'enkel', accent: '#1f4e8c', font: 'atkinson', info: 'Rubrikerna ute i vänstermarginalen.' },
+  pastell: { name: 'Pastell', group: 'farg', accent: '#5a3a7e', font: 'figtree', info: 'Mjuka toner och rundade rubriker.' },
+  akademisk: { name: 'Akademisk', group: 'klassisk', accent: '#22282e', font: 'garamond', info: 'Tät och svartvit. För forskning och studier.' },
+  hogerspalt: { name: 'Högerspalt', group: 'spalt', side: 'right', wideHead: true, accent: '#a03c1a', font: 'lato', info: 'Erfarenheten först, resten till höger.' },
+  etikett: { name: 'Etikett', group: 'farg', accent: '#1f4e8c', font: 'lato', info: 'Rubriker som färgade etiketter.' },
+  kompakt: { name: 'Kompakt', group: 'enkel', accent: '#0b6472', font: 'lato', info: 'Får plats med mycket på en sida.' },
+  ram: { name: 'Ram', group: 'klassisk', frame: true, accent: '#7a5a10', font: 'serif', info: 'Tunn ram runt hela sidan.' },
+  kant: { name: 'Kant', group: 'farg', accent: '#a03c1a', font: 'familjen', info: 'En färgad kant längs sidan.' },
+  affisch: { name: 'Affisch', group: 'farg', accent: '#8a1f3c', font: 'familjen', info: 'Namnet riktigt stort. För kreativa yrken.' },
+  teknisk: { name: 'Teknisk', group: 'enkel', accent: '#0e5c4a', font: 'mono', info: 'Skrivmaskinsstil. För utvecklare och tekniker.' },
 };
 
 export const ACCENTS = {
   '#0e5c4a': 'Grön',
+  '#0b6472': 'Petrol',
   '#1f4e8c': 'Blå',
+  '#1b2f52': 'Marinblå',
+  '#5a3a7e': 'Lila',
+  '#a3325f': 'Cerise',
   '#8a1f3c': 'Vinröd',
   '#a03c1a': 'Rost',
-  '#5a3a7e': 'Lila',
+  '#7a5a10': 'Ockra',
   '#22282e': 'Svart',
 };
 
 export const FONTS = {
   figtree: { name: 'Figtree', family: 'Figtree', file: 'figtree', fallback: 'sans-serif' },
+  lato: { name: 'Lato', family: 'Lato', file: 'lato', fallback: 'sans-serif' },
+  montserrat: { name: 'Montserrat', family: 'Montserrat', file: 'montserrat', fallback: 'sans-serif' },
   atkinson: { name: 'Atkinson', family: 'Atkinson Hyperlegible Next', file: 'atkinson-hyperlegible-next', fallback: 'sans-serif' },
   familjen: { name: 'Familjen', family: 'Familjen Grotesk', file: 'familjen-grotesk', fallback: 'sans-serif' },
   serif: { name: 'Source Serif', family: 'Source Serif 4', file: 'source-serif-4', fallback: 'serif' },
+  garamond: { name: 'Garamond', family: 'EB Garamond', file: 'eb-garamond', fallback: 'serif' },
+  mono: { name: 'Plex Mono', family: 'IBM Plex Mono', file: 'ibm-plex-mono', fallback: 'monospace' },
 };
+
+/** Tom färg eller tomt typsnitt betyder mallens eget. */
+export const lookOf = (design) => ({
+  accent: design.accent || TEMPLATES[design.template].accent,
+  font: design.font || TEMPLATES[design.template].font,
+});
+
+export function initials(name) {
+  const words = name.trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w));
+  const picked = words.length > 1 ? [words[0], words.at(-1)] : words;
+  return picked.map((w) => [...w][0].toLocaleUpperCase('sv')).join('');
+}
 
 export const SIZES = { liten: 9, normal: 10, stor: 11 };
 
@@ -67,12 +108,15 @@ export function emptyCv() {
     work: [], education: [], skills: [], languages: [], courses: [], volunteer: [],
     references: { mode: 'none', people: [] },
     other: { title: '', text: '' },
-    design: { template: 'rak', accent: '#0e5c4a', font: 'figtree', size: 'normal', lang: 'sv' },
+    design: { template: 'rak', accent: '', font: '', size: 'normal', lang: 'sv' },
     order: [...SECTIONS],
   };
 }
 
-const str = (v, max = 5000) => (typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' ? String(v) : '');
+/** Städar inklistrad text: osynliga tecken bort, hårt bindestreck blir vanligt, å som a + ring blir å. */
+export const clean = (text) => text.normalize('NFC').replace(/[\u00ad\u200b\u2060\ufeff]/g, '').replace(/\u2011/g, '-');
+
+const str = (v, max = 5000) => (typeof v === 'string' ? clean(v).slice(0, max) : typeof v === 'number' ? String(v) : '');
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = (v) => (Array.isArray(v) ? v.slice(0, 100) : []);
 const pick = (v, allowed, fallback) => (Object.hasOwn(allowed, v) ? v : fallback);
@@ -104,8 +148,8 @@ export function normalize(raw) {
   const d = obj(src.design);
   cv.design = {
     template: pick(d.template, TEMPLATES, 'rak'),
-    accent: pick(d.accent, ACCENTS, '#0e5c4a'),
-    font: pick(d.font, FONTS, 'figtree'),
+    accent: pick(d.accent, ACCENTS, ''),
+    font: pick(d.font, FONTS, ''),
     size: pick(d.size, SIZES, 'normal'),
     lang: d.lang === 'en' ? 'en' : 'sv',
   };
