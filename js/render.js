@@ -144,7 +144,7 @@ function build(cv) {
     const title = key === 'other' ? cv.other.title.trim() || L.other : L[key];
     section(inSide ? side : main, key, title, builders[key](cv, L, lang, inSide));
   }
-  if (isEmpty(cv)) main.push(el('cv-p cv-ghost', el('cv-t', 'Ditt CV växer fram här medan du skriver.')));
+  if (isEmpty(cv)) main.push(el('cv-p cv-ghost', el('cv-t', 'Ditt CV växer fram här.')));
   if (marks) for (const b of main) if (b.classList.contains('cv-entry')) b.prepend(el('cv-mark'));
   return { header, main, side };
 }

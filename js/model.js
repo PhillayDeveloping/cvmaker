@@ -110,6 +110,8 @@ export function emptyCv() {
     other: { title: '', text: '' },
     design: { template: 'rak', accent: '', font: '', size: 'normal', lang: 'sv' },
     order: [...SECTIONS],
+    // Svar från frågorna som inte syns direkt i CV:t. auto: profiltexten som senast skrevs åt personen.
+    answers: { traits: [], goal: '', variant: '', auto: '', step: '' },
   };
 }
 
@@ -155,6 +157,14 @@ export function normalize(raw) {
   };
   const order = arr(src.order).filter((s, i, a) => SECTIONS.includes(s) && a.indexOf(s) === i);
   cv.order = [...order, ...SECTIONS.filter((s) => !order.includes(s))];
+  const a = obj(src.answers);
+  cv.answers = {
+    traits: arr(a.traits).map((t) => str(t, 60).trim()).filter(Boolean).slice(0, 4),
+    goal: str(a.goal, 20),
+    variant: ['kort', 'lagom', 'personlig'].includes(a.variant) ? a.variant : '',
+    auto: str(a.auto),
+    step: str(a.step, 30),
+  };
   return cv;
 }
 

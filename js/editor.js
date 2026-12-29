@@ -1,20 +1,19 @@
 import {
-  ACCENTS, BLANK, FONTS, GROUPS, LABELS, LANG_LEVELS, SIZES, STORAGE_KEY, TEMPLATES,
-  clean, containsPersonnummer, emptyCv, fileName, formatPeriod, isEmpty, isNewestFirst, looksLikeCv, newestFirst, normalize, review,
+  ACCENTS, BLANK, FONTS, GROUPS, LABELS, LANG_LEVELS, SIZES, TEMPLATES,
+  clean, containsPersonnummer, formatPeriod, isEmpty, isNewestFirst, newestFirst, review,
 } from './model.js';
+import { $, h, loadCv, readPhoto, setupActions, storeCv, toast } from './app.js';
 import { exampleCv } from './example.js';
 import { framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
-import { UnsupportedText, createPdf, saveBlob } from './pdf.js';
 
-const $ = (id) => document.getElementById(id);
 const TABS = [
   ['contact', 'Kontakt'], ['profile', 'Profil'], ['work', 'Erfarenhet'], ['education', 'Utbildning'], ['skills', 'Kompetenser'],
   ['languages', 'Språk'], ['courses', 'Kurser'], ['volunteer', 'Ideellt'], ['references', 'Referenser'], ['other', 'Övrigt'],
   ['templates', 'Mallar'], ['design', 'Utseende'], ['review', 'Granska'],
 ];
 
-let cv = load();
-let tab = 'contact';
+let cv = loadCv();
+let tab = TABS.some((t) => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'contact';
 let pageCount = 1;
 let group = 'alla'; // Valt filter bland mallarna
 const opened = new WeakSet(); // Utfällda poster
@@ -22,24 +21,7 @@ const host = measureHost();
 
 /* ---------- Spara ---------- */
 
-function load() {
-  try {
-    return normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)));
-  } catch {
-    return emptyCv();
-  }
-}
-
-function save() {
-  try {
-    if (isEmpty(cv)) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, JSON.stringify(cv));
-    $('saved').textContent = isEmpty(cv) ? '' : 'Sparat i den här webbläsaren';
-  } catch {
-    $('saved').textContent = 'Kunde inte sparas';
-    toast('Webbläsaren kan inte spara ditt CV. Välj Arkiv, Spara som fil så att du inte tappar det.');
-  }
-}
+const save = () => storeCv(cv);
 
 let timer;
 function changed() {
@@ -55,21 +37,6 @@ window.addEventListener('pagehide', () => {
 });
 
 /* ---------- Små byggklossar ---------- */
-
-function h(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v == null || v === false) continue;
-    if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (k === 'class') node.className = v;
-    else if (k === 'value') node.value = v;
-    else if (k === 'checked') node.checked = v;
-    else if (k === 'style') node.style.cssText = v;
-    else node.setAttribute(k, v === true ? '' : v);
-  }
-  node.append(...children.flat().filter((c) => c != null && c !== false));
-  return node;
-}
 
 const ICONS = { up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', remove: 'M6 6l12 12M18 6L6 18' };
 function icon(name, label, onclick, disabled) {
@@ -461,133 +428,15 @@ new ResizeObserver(() => {
   if ($('preview').clientWidth) for (const f of $('sheets').children) scaleFrame(f, sheetWidth());
 }).observe($('preview'));
 
-/* ---------- Meddelanden ---------- */
-
-let toastTimer;
-function toast(text, action) {
-  const t = $('toast');
-  t.replaceChildren(text);
-  if (action) {
-    t.append(' ', h('button', { type: 'button', style: 'pointer-events:auto;background:none;border:0;padding:.3rem .5rem;color:var(--marker);font-weight:700;text-decoration:underline', onclick: () => { t.classList.remove('on'); t.replaceChildren(); action[1](); } }, action[0]));
-  }
-  t.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.classList.remove('on'); t.replaceChildren(); }, action ? 8000 : 5000);
-}
-
-function ask(title, text, yes) {
-  $('confirm-title').textContent = title;
-  $('confirm-text').textContent = text;
-  $('confirm-yes').textContent = yes;
-  const dialog = $('confirm');
-  dialog.returnValue = '';
-  dialog.showModal();
-  return new Promise((resolve) => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true }));
-}
-
-/* ---------- Arkivmenyn ---------- */
-
-async function readPhoto(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    const size = Math.min(480, side);
-    const canvas = h('canvas', { width: size, height: size });
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, size, size);
-    // Stående porträtt beskärs lite ovanför mitten, där ansiktet brukar vara.
-    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) * 0.3, side, side, 0, 0, size, size);
-    return canvas.toDataURL('image/jpeg', 0.88);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-function replaceCv(next) {
-  cv = next;
-  save();
-  go('contact');
-  preview();
-}
-
-async function printCv() {
-  await loadCvFonts(cv);
-  $('print').replaceChildren(...renderPages(cv, host));
-  const title = document.title;
-  document.title = fileName(cv, 'pdf').replace(/\.pdf$/, '');
-  window.print();
-  document.title = title;
-}
-
-const actions = {
-  async pdf() {
-    if (isEmpty(cv)) {
-      toast('Fyll i dina uppgifter först, så finns det något att ladda ner.');
-      return;
-    }
-    const btns = document.querySelectorAll('[data-action="pdf"]');
-    if (btns[0].getAttribute('aria-busy')) return;
-    btns.forEach((b) => b.setAttribute('aria-busy', 'true'));
-    try {
-      saveBlob(await createPdf(cv, host), fileName(cv, 'pdf'));
-      toast('PDF:en är nedladdad.');
-    } catch (err) {
-      if (!(err instanceof UnsupportedText)) console.error(err);
-      const why = err instanceof UnsupportedText
-        ? `Typsnittet saknar tecknet ”${err.message}”.` : 'PDF:en gick inte att skapa.';
-      if (await ask('Skriv ut till PDF i stället', `${why} Öppna utskriften och välj ”Spara som PDF” som skrivare, så kommer allt med.`, 'Öppna utskriften')) await printCv();
-    } finally {
-      btns.forEach((b) => b.removeAttribute('aria-busy'));
-    }
+const actions = setupActions({
+  host,
+  get: () => cv,
+  replace(next) {
+    cv = next;
+    save();
+    go('contact');
+    preview();
   },
-  print: printCv,
-  'save-file'() {
-    saveBlob(new Blob([JSON.stringify(cv, null, 2)], { type: 'application/json' }), fileName(cv, 'json'));
-    toast('Filen är sparad. Öppna den här igen när du vill fortsätta.');
-  },
-  'open-file': () => $('file').click(),
-  async example() {
-    if (!isEmpty(cv) && !(await ask('Fyll i ett exempel?', 'Exemplet ersätter det du har skrivit. Spara som fil först om du vill ha kvar det.', 'Ersätt med exempel'))) return;
-    const next = exampleCv();
-    next.design = { ...cv.design };
-    replaceCv(next);
-  },
-  async clear() {
-    if (isEmpty(cv)) return;
-    if (await ask('Rensa allt?', 'Ditt CV tas bort från den här webbläsaren. Det går inte att ångra om du inte har sparat det som fil.', 'Rensa allt')) replaceCv(emptyCv());
-  },
-};
-
-$('file').addEventListener('change', async (ev) => {
-  const [file] = ev.target.files;
-  ev.target.value = '';
-  if (!file) return;
-  let raw = null;
-  try {
-    raw = JSON.parse(await file.text());
-  } catch { /* Hanteras nedan. */ }
-  if (!looksLikeCv(raw)) {
-    toast('Filen gick inte att öppna. Välj en fil som du har sparat från Meritpärmen (.json).');
-    return;
-  }
-  if (!isEmpty(cv) && !(await ask('Öppna filen?', 'Innehållet i filen ersätter det du har skrivit här.', 'Öppna filen'))) return;
-  replaceCv(normalize(raw));
-});
-
-document.addEventListener('click', (ev) => {
-  const menu = $('menu');
-  const act = ev.target.closest('[data-action]');
-  if (act || !menu.contains(ev.target)) menu.open = false;
-  if (act) actions[act.dataset.action]();
-});
-$('menu').addEventListener('keydown', (ev) => {
-  if (ev.key !== 'Escape') return;
-  $('menu').open = false;
-  $('menu').querySelector('summary').focus();
 });
 
 function syncSwitch() {
@@ -601,16 +450,8 @@ document.querySelector('.switch').addEventListener('click', (ev) => {
   window.scrollTo({ top: 0 });
 });
 
-// Ctrl+P ska skriva ut CV:t, inte formuläret.
-window.addEventListener('beforeprint', () => $('print').replaceChildren(...renderPages(cv, host)));
-
 /* ---------- Start ---------- */
 
-const wanted = new URLSearchParams(location.search).get('mall');
-if (Object.hasOwn(TEMPLATES, wanted ?? '')) {
-  cv.design.template = wanted;
-  history.replaceState(null, '', location.pathname);
-}
 save();
 drawTabs();
 drawPanel();
