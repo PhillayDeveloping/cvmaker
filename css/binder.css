@@ -1,0 +1,10 @@
+/* Pärmens ringar, som håller CV:t på startsidan och i frågorna. */
+/* Svensk triohålning: 21, 70 och 21 mm mellan hålen, 11 mm från kanten. */
+.rings i { position: absolute; z-index: 2; left: -4.2%; width: 10.8%; height: 1.75%; transform: translateY(-50%); border-radius: 99px; background: linear-gradient(#f7f9f9, #9fabaa 55%, #6d7a78); box-shadow: 0 2px 2px rgb(0 0 0 / .25); }
+.rings i::after { content: ""; position: absolute; z-index: -1; right: -.3rem; top: 50%; width: .95rem; height: .95rem; margin-top: -.475rem; border-radius: 50%; background: var(--binder-deep); }
+.rings i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; }
+.rings i:nth-child(1) { top: 31.14%; }
+.rings i:nth-child(2) { top: 38.22%; }
+.rings i:nth-child(3) { top: 61.78%; }
+.rings i:nth-child(4) { top: 68.86%; }
+

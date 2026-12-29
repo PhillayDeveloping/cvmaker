@@ -4,19 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skapa ditt CV | Meritpärmen</title>
-<meta name="description" content="Fyll i dina uppgifter och se ditt CV växa fram sida vid sida.">
+<meta name="description" content="Svara på några frågor, klicka i det som stämmer och få ett färdigt CV.">
 <meta name="theme-color" content="#0e5c4a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/cv.css">
-<link rel="stylesheet" href="../css/editor.css">
-<script type="module" src="../js/editor.js"></script>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/binder.css">
+<link rel="stylesheet" href="../css/skapa.css">
+<script type="module" src="../js/skapa.js"></script>
 </head>
 <body>
 <header class="bar">
   <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#fff"/><g fill="#0e5c4a"><circle cx="16" cy="5.5" r="2.4"/><circle cx="16" cy="11.5" r="2.4"/><circle cx="16" cy="20.5" r="2.4"/><circle cx="16" cy="26.5" r="2.4"/></g></svg><span>Meritpärmen</span></a>
   <p class="saved" id="saved" role="status"></p>
+  <a class="btn bar-link" href="../redigera/">Fyll i själv</a>
   <details class="menu" id="menu">
     <summary class="btn">Arkiv</summary>
     <div class="menu-list">
@@ -27,24 +30,32 @@
       <button type="button" data-action="clear">Rensa allt</button>
     </div>
   </details>
-  <button class="btn btn--sun" type="button" data-action="pdf">Ladda ner PDF</button>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
 
-<main class="desk" id="desk" data-view="edit">
-  <h1 class="sr">Skapa ditt CV</h1>
-  <nav class="tabs" id="tabs" aria-label="Delar av CV:t"></nav>
-  <section class="panel" id="panel" aria-labelledby="panel-title" tabindex="-1"></section>
-  <section class="preview" id="preview" aria-label="Förhandsvisning">
-    <p class="pages" id="pages"></p>
-    <div id="sheets"></div>
-  </section>
+<main class="flow">
+  <form class="ask" id="ask" novalidate>
+    <section class="step" id="step" aria-labelledby="q"></section>
+    <div class="nav">
+      <button class="btn btn--line" type="button" id="back">Tillbaka</button>
+      <button class="btn btn--sun" type="submit" id="next">Nästa</button>
+    </div>
+  </form>
+  <aside class="desk-side" id="side" aria-label="Ditt CV">
+    <div class="holder" id="holder">
+      <div class="page" id="page"></div>
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <nav class="chapters" id="chapters" aria-label="Delar"></nav>
+    </div>
+    <div class="pager" id="pager"></div>
+  </aside>
+  <button class="mini" type="button" id="mini" aria-label="Visa ditt CV"><span id="mini-page" aria-hidden="true"></span></button>
 </main>
 
-<div class="switch" role="group" aria-label="Visa">
-  <button type="button" data-show="edit" aria-pressed="true">Redigera</button>
-  <button type="button" data-show="preview" aria-pressed="false">Visa CV</button>
-</div>
+<dialog class="look" id="look" aria-label="Ditt CV">
+  <form method="dialog"><button class="btn btn--sun">Tillbaka till frågorna</button></form>
+  <div id="look-pages"></div>
+</dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
