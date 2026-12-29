@@ -21,7 +21,7 @@ Swedish CV builder. Static site, no build step, no third-party requests from the
 - `server/pdf.js`: runs in the browser, reads the rendered pages and draws them with pdf-lib. It is in `server/` because the Worker only hands it out after payment.
 - `server/worker.js` + `wrangler.jsonc`: Stripe checkout, access checks, codes, withdrawal. No database: Stripe metadata is the record.
 - `js/mode.js`: free mode. The Worker answers the same address with prices and `paid: true`.
-- `testkop/index.html` + `js/testkop.js`: try the purchase flow without accounts. Add `?testkop` to any address in free mode. Runs the real `server/worker.js` in the browser against a pretend Stripe. Not uploaded to Cloudflare.
+- `testkop/index.html` + `js/testkop.js`: try the purchase flow without accounts. On for everyone while `TEST_MODE` in `js/mode.js` is `true`; `?testkop` and `?testkop=av` switch it for one tab. Runs the real `server/worker.js` in the browser against a pretend Stripe. Not uploaded to Cloudflare.
 - `js/prices.js`, `js/shop.js`: prices, what is unlocked, the checkout dialogs
 - `js/protect.js`: the unpaid preview, a low-resolution canvas with the watermark drawn into it
 - `villkor/index.html` + `js/villkor.js`: terms of sale and the withdrawal form that Swedish law requires
