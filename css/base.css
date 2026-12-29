@@ -49,5 +49,9 @@ button { cursor: pointer; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+.testbar { margin: 0; padding: .5rem 1.25rem; background: var(--marker); color: var(--ink); font-size: 1rem; line-height: 1.4; text-align: center; }
+.testbar a { color: inherit; font-weight: 700; }
+@media print { .testbar { display: none; } }
+
 /* Sajten kan köras gratis eller med betalning, se js/mode.js. */
 :root:not(.paid) .if-paid, .paid .if-free { display: none !important; }

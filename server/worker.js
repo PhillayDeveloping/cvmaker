@@ -49,7 +49,8 @@ export function form(data, prefix = '', out = new URLSearchParams()) {
 async function stripe(env, method, path, data, idempotencyKey) {
   const body = data ? form(data) : null;
   const url = `${env.STRIPE_API || 'https://api.stripe.com'}/v1/${path}${body && method === 'GET' ? `?${body}` : ''}`;
-  const res = await fetch(url, {
+  // I testläget (js/testkop.js) körs samma kod i webbläsaren mot ett låtsas-Stripe.
+  const res = await (env.FETCH ?? fetch)(url, {
     method,
     headers: {
       authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
