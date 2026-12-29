@@ -1,11 +1,12 @@
 # Meritpärmen
 
-Swedish CV builder. Static site, no build step, no server, no third-party requests. "Meritpärmen" is a working name.
+Swedish CV builder. Static site, no build step, no third-party requests from the pages. Runs free as plain files (GitHub Pages) or paid behind a small Cloudflare Worker. "Meritpärmen" is a working name.
 
 ## Commands
 
 - `npm start`: serve on http://localhost:8080 (ES modules need HTTP, not `file://`)
-- `npm test`: unit tests (Node 22). They cover `js/model.js`, `js/bank.js`, `js/write.js` and that every theme and font is complete. They do not cover rendering or PDF.
+- `npm run paid`: serve with payments on http://localhost:8787 (needs `.dev.vars` with a Stripe test key, see README)
+- `npm test`: unit tests (Node 22). They cover `js/model.js`, `js/bank.js`, `js/write.js`, `server/worker.js` and that every theme and font is complete. They do not cover rendering or PDF.
 
 ## Layout
 
@@ -17,13 +18,20 @@ Swedish CV builder. Static site, no build step, no server, no third-party reques
 - `js/write.js`: writes the profile text from the answers. Rules only, no AI. DOM-free.
 - `js/model.js`: data model, themes (`TEMPLATES`), colours, fonts, sv/en labels, review checks. Keep it free of DOM code.
 - `js/render.js` + `css/cv.css`: builds and paginates A4 pages. Used for preview, thumbnails, print and PDF.
-- `js/pdf.js`: reads the rendered pages and draws them with pdf-lib
+- `server/pdf.js`: runs in the browser, reads the rendered pages and draws them with pdf-lib. It is in `server/` because the Worker only hands it out after payment.
+- `server/worker.js` + `wrangler.jsonc`: Stripe checkout, access checks, codes, withdrawal. No database: Stripe metadata is the record.
+- `js/mode.js`: free mode. The Worker answers the same address with prices and `paid: true`.
+- `js/prices.js`, `js/shop.js`: prices, what is unlocked, the checkout dialogs
+- `js/protect.js`: the unpaid preview, a low-resolution canvas with the watermark drawn into it
+- `villkor/index.html` + `js/villkor.js`: terms of sale and the withdrawal form that Swedish law requires
 - `vendor/`, `fonts/`: third-party files, do not edit by hand
 
 ## Rules
 
 - All text the visitor sees is Swedish: plain, direct, sentence case. Address the reader as "du". Code comments are in Swedish too.
-- What people type stays in their browser (`localStorage`, key `meritparmen.cv`). The landing page promises no account, cookies or tracking, so do not add external requests, analytics or CDNs without changing that text.
+- What people type stays in their browser (`localStorage`, key `meritparmen.cv`). The landing page promises no account, cookies or tracking, and that the CV is never sent to us, also in paid mode. So do not add external requests, analytics or CDNs without changing that text.
+- Everything must work in both modes. Wrap text that differs in `.if-free` and `.if-paid`.
+- Before payment, never put a page from `renderPages` in the document. Pass it through `guard` in `js/protect.js` first.
 - Saved CVs must keep loading. New fields need a default in `emptyCv()` and handling in `normalize()`, which also guards against bad files.
 - Both pages edit the same CV. Tasks picked in the questions are stored as `- ` lines in `desc`, so there is no second copy. Answers that are not visible in the CV live in `cv.answers`.
 - Never overwrite a profile the visitor has edited (`refreshProfile` compares with `answers.auto`).

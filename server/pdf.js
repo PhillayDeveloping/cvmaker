@@ -1,13 +1,16 @@
 // Gör en PDF med riktig, markerbar text genom att läsa av de färdiga sidorna i webbläsaren.
-import { FONTS, fileName, lookOf } from './model.js';
-import { PAGE_W, loadCvFonts, renderPages } from './render.js';
+// Ligger i server/ för att servern (worker.js) bara ska lämna ut filen till den som har betalat.
+import { FONTS, fileName, lookOf } from '../js/model.js';
+import { PAGE_W, loadCvFonts, renderPages } from '../js/render.js';
 
 const PT = 0.75; // CSS-pixel till punkt
 const W = 595.2756;
 const H = 841.8898;
 const LAYOUT = { liga: false, clig: false, calt: false, dlig: false };
 
-export class UnsupportedText extends Error {}
+class UnsupportedText extends Error {
+  name = 'UnsupportedText';
+}
 
 const scripts = new Map();
 function loadScript(path) {
@@ -220,13 +223,4 @@ export async function createPdf(cv, host) {
       P.endText(),
     );
   }
-}
-
-export function saveBlob(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

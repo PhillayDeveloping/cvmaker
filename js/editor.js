@@ -4,7 +4,9 @@ import {
 } from './model.js';
 import { $, h, loadCv, readPhoto, setupActions, storeCv, toast } from './app.js';
 import { exampleCv } from './example.js';
-import { framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
+import { isLocked, onAccess } from './shop.js';
+import { guard } from './protect.js';
+import { PAGE_W, framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
 
 const TABS = [
   ['contact', 'Kontakt'], ['profile', 'Profil'], ['work', 'Erfarenhet'], ['education', 'Utbildning'], ['skills', 'Kompetenser'],
@@ -401,7 +403,9 @@ async function drawThumbs() {
     const shown = { ...base, design: { ...cv.design, template: box.dataset.thumb } };
     await loadCvFonts(shown);
     if (mine !== thumbRun || !box.isConnected) return;
-    const frame = framePage(renderPages(shown, host)[0], box.clientWidth);
+    const page = await guard(renderPages(shown, host)[0], host, isLocked(cv), box.clientWidth);
+    if (mine !== thumbRun || !box.isConnected) return;
+    const frame = framePage(page, box.clientWidth);
     frame.inert = true;
     frame.setAttribute('aria-hidden', 'true');
     box.replaceChildren(frame);
@@ -420,7 +424,11 @@ async function preview() {
   if (mine !== run) return;
   const pages = renderPages(cv, host);
   pageCount = pages.length;
-  $('sheets').replaceChildren(...pages.map((p) => framePage(p, sheetWidth())));
+  const locked = isLocked(cv);
+  const shown = [];
+  for (const [i, p] of pages.entries()) shown.push(await guard(p, host, locked, PAGE_W, `Förhandsvisning av ditt CV, sida ${i + 1}`));
+  if (mine !== run) return;
+  $('sheets').replaceChildren(...shown.map((p) => framePage(p, sheetWidth())));
   $('pages').textContent = pageCount === 1 ? '1 sida' : `${pageCount} sidor`;
   drawTabs();
 }
@@ -428,8 +436,13 @@ new ResizeObserver(() => {
   if ($('preview').clientWidth) for (const f of $('sheets').children) scaleFrame(f, sheetWidth());
 }).observe($('preview'));
 
+onAccess(() => {
+  drawPanel();
+  preview();
+});
 const actions = setupActions({
   host,
+  save,
   get: () => cv,
   replace(next) {
     cv = next;

@@ -1,5 +1,6 @@
 import { GROUPS, STORAGE_KEY, TEMPLATES, isEmpty, normalize } from './model.js';
 import { exampleCv } from './example.js';
+import { PLANS, isPaidMode } from './prices.js';
 import { framePage, loadCvFonts, measureHost, renderPages, scaleFrame } from './render.js';
 
 const TIPS = [
@@ -35,6 +36,11 @@ TIPS.forEach(([key, label], i) => {
   b.addEventListener('click', () => choose(key));
   register.append(b);
 });
+
+if (isPaidMode) {
+  for (const n of document.querySelectorAll('[data-price]')) n.textContent = PLANS[n.dataset.price].price;
+  for (const n of document.querySelectorAll('[data-price-info]')) n.textContent = PLANS[n.dataset.priceInfo].info;
+}
 
 const frames = [];
 function fit() {

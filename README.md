@@ -1,6 +1,8 @@
 # Meritpärmen
 
-En svensk CV-byggare. Besökaren svarar på en fråga i taget, klickar i det som stämmer, ser CV:t växa fram på en A4-sida bredvid och laddar ner en PDF. Den som vill kan ändra allt för hand i redigeraren. Inget konto, ingen server och inga anrop till tredje part.
+En svensk CV-byggare. Besökaren svarar på en fråga i taget, klickar i det som stämmer, ser CV:t växa fram på en A4-sida bredvid och laddar ner en PDF. Den som vill kan ändra allt för hand i redigeraren. Inget konto, och CV:t lämnar aldrig webbläsaren.
+
+Sajten går att köra på två sätt: gratis, som vanliga filer på till exempel GitHub Pages, eller med betalning, bakom en liten server. Se [Ta betalt](#ta-betalt).
 
 ## Kom igång
 
@@ -23,13 +25,47 @@ Det finns inget byggsteg. Lägg upp mappen som den är på valfri statisk webbpl
 | `js/write.js` | Skriver profiltexten av svaren. Regler, ingen AI. |
 | `js/model.js` | Datamodell, mallar, färger, svenska och engelska rubriker, granskning. Ingen DOM. |
 | `js/render.js`, `css/cv.css` | Bygger A4-sidor och bryter dem. Används överallt där ett CV visas. |
-| `js/pdf.js` | Läser av de färdiga sidorna och skriver en PDF med markerbar text |
+| `server/pdf.js` | Körs i webbläsaren. Läser av de färdiga sidorna och skriver en PDF med markerbar text |
+| `js/mode.js`, `js/prices.js`, `js/shop.js` | Gratis eller betalt, priser, kassan och vad som är upplåst |
+| `js/protect.js` | Förhandsvisningen före betalning: en bild med inbränd vattenstämpel |
+| `server/worker.js`, `wrangler.jsonc` | Servern för betalning och dess inställningar |
+| `villkor/index.html`, `js/villkor.js` | Köpvillkor och ångerfunktion |
 
 **Ny mall:** lägg till den i `TEMPLATES` i `js/model.js` med grupp, färg och typsnitt, och skriv `.cv--namn` i `css/cv.css`. Ändra antalet i rubriken i `index.html`. Läs kommentaren överst i `cv.css` om vad PDF-exporten klarar.
 
 **Nytt yrke:** lägg till det i `FIELDS` i `js/bank.js` med minst sex arbetsuppgifter, skrivna som substantiv.
 
-**Byta namn på sajten:** sök efter `Meritpärmen` i `index.html`, `skapa/index.html`, `redigera/index.html`, `js/` och `README.md`.
+**Byta namn på sajten:** sök efter `Meritpärmen` i `index.html`, `skapa/`, `redigera/`, `villkor/`, `js/`, `server/` och `README.md`.
+
+## Ta betalt
+
+Betalningen sköts av [Stripe](https://stripe.com) och servern är en [Cloudflare Worker](https://developers.cloudflare.com/workers/) som också visar sajten. Det finns ingen databas: Stripe vet vem som har betalat.
+
+**Prova på din dator.** Skapa ett Stripe-konto, kopiera den hemliga testnyckeln (`sk_test_…`) och lägg den i filen `.dev.vars` (den hamnar inte i git):
+
+```sh
+echo 'STRIPE_SECRET_KEY="sk_test_…"' > .dev.vars
+npm run paid      # http://localhost:8787
+```
+
+Betala med kortnummer `4242 4242 4242 4242`.
+
+**Lägg ut den.**
+
+1. Fyll i `SELLER_…` och priserna i `wrangler.jsonc`. Med en riktig Stripe-nyckel vägrar servern att ta betalt tills alla säljaruppgifter finns.
+2. `npx wrangler deploy`
+3. `npx wrangler secret put STRIPE_SECRET_KEY` och klistra in nyckeln.
+4. I Stripe: slå på Swish och kort under Payment methods, och e-postkvitton för både betalningar och återbetalningar under Customer emails. Kunden behöver kvittot, för där står koden.
+5. Stäng av GitHub Pages och gör repot privat. Annars finns gratisversionen kvar, och vem som helst kan hämta PDF-koden.
+
+**Så fungerar det**
+
+- Ett enstaka köp hör till ett CV (`cv.id`) och gäller i `CV_DAYS` dagar. Den som har betalat kan ändra fritt i det CV:t under tiden, för servern ser aldrig innehållet.
+- Abonnemanget gäller alla CV:n tills det sägs upp. Swish fungerar inte för abonnemang, bara kort och liknande.
+- Varje köp får en kod. Den låser upp köpet i en annan webbläsare.
+- En återbetalning i Stripe stänger av köpet direkt.
+
+**Vad skyddet klarar.** Före betalning visas CV:t som en bild i låg upplösning med vattenstämpeln inbränd. Högerklick, markering och utskrift ger inget användbart, och en skärmbild får med vattenstämpeln. PDF-koden lämnas bara ut till den som har betalat. Men sidan ritas i besökarens webbläsare, så den som kan programmera kan plocka fram ett rent CV. Ska det bli omöjligt måste sidorna ritas på servern, och då måste CV:t skickas dit.
 
 ## Bra att veta
 

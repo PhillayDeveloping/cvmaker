@@ -1,0 +1,10 @@
+.*
+node_modules
+server/*
+!server/pdf.js
+test
+tools
+*.md
+package.json
+package-lock.json
+wrangler.jsonc

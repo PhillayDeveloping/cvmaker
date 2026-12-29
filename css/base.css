@@ -48,3 +48,6 @@ button { cursor: pointer; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Sajten kan köras gratis eller med betalning, se js/mode.js. */
+:root:not(.paid) .if-paid, .paid .if-free { display: none !important; }
